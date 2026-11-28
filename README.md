@@ -4,12 +4,13 @@
 
 ## English
 
-Aventyr helps dispatchers assess road conditions from available observations and recognize landmarks in camera frames. Both modules process data locally.
+Aventyr helps dispatchers assess road conditions from available observations and recognize landmarks in camera frames. The modules process data locally.
 
 | Module | What it does |
 | --- | --- |
 | [Landmark recognition](landmark-recognizer/) | Android library callable from Kotlin. DINOv2-small finds the closest reference image and Qwen3.5‑0.8B verifies the match. |
 | [Route assessment](route_verdict.py) | Python CLI compares route alternatives against reports and hazard areas. It returns a preliminary assessment and the observation IDs behind it. |
+| [Aventyr AIR](air_capture.py) | Captures aerial photos and their metadata for local road inspection. The bundled simulation runs through the same capture and analysis pipeline. |
 
 ### Landmark recognition on Android
 
@@ -43,18 +44,35 @@ The report includes a short `conclusion` for the screen and a `conclusion` for e
 RouteConclusionView.bind(conclusionTextView, reportJson, routeId = selectedRouteId)
 ```
 
+### Aventyr AIR and drone integration
+
+The capture CLI accepts PNG, JPEG, or WebP images with a frame ID, a capture time with a time zone, and a camera or ground-station identifier. You can attach WGS84 coordinates and route or road-edge IDs. The route evaluator uses the supplied IDs to associate observations with routes. GPS coordinates travel with the frame in the JSON report.
+
+Run the Berlin simulation on Windows with Python 3.11+, Pillow, and the Windows `llama.cpp` runtime in `work/landmark-check/qwen/runtime/`. Place `Qwen3-VL-2B-Instruct-Q4_0.gguf` and `mmproj-Qwen3-VL-2B-Instruct-Q8_0.gguf` in `work/landmark-check/qwen/2b/`. [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases) · [Qwen weights](https://huggingface.co/unsloth/Qwen3-VL-2B-Instruct-GGUF/blob/main/Qwen3-VL-2B-Instruct-Q4_0.gguf) · [Vision projector](https://huggingface.co/ggml-org/Qwen3-VL-2B-Instruct-GGUF/blob/main/mmproj-Qwen3-VL-2B-Instruct-Q8_0.gguf)
+
+```powershell
+python -m pip install Pillow
+python air_capture.py replay work/air-replay
+python air_capture.py analyze work/air-replay --frame Aventyr_Air_03 --lang en --output work/air-replay/report.json
+```
+
+The replay stores ten simulated aerial frames. The example runs local inference on frame 03. In the tested run, Qwen flagged possible flooding and the route report cited that frame for a preliminary warning.
+
+For a camera integration, call `record_frame()` from the device adapter or run `python air_capture.py capture --help` to ingest exported photos. Pass `--routes routes.json` to `analyze` to assess routes using the supplied route or road-edge IDs. The integration has been exercised with replayed frames. Hardware validation is pending. [Capture implementation and CLI examples](air_capture.py)
+
 ### Validation
 
 On a laptop CPU, the recognizer matched **6 of 6** Berlin frames containing a landmark and rejected **3 of 4** frames without one. It incorrectly identified Brandenburg Gate in one frame. Median processing time was **1.34 s** per frame. A Galaxy M34 benchmark is pending. [Per-frame results](berlin/validation/desktop-results.tsv)
 
 ## Українська
 
-Aventyr допомагає диспетчерам оцінювати дорожні умови за наявними спостереженнями та розпізнавати орієнтири на кадрах із камери. Обидва модулі обробляють дані локально.
+Aventyr допомагає диспетчерам оцінювати дорожні умови за наявними спостереженнями та розпізнавати орієнтири на кадрах із камери. Модулі обробляють дані локально.
 
 | Модуль | Що робить |
 | --- | --- |
 | [Розпізнавання орієнтирів](landmark-recognizer/) | Android-бібліотека для виклику з Kotlin. DINOv2-small знаходить найближче еталонне зображення, а Qwen3.5‑0.8B перевіряє збіг. |
 | [Оцінювання маршрутів](route_verdict.py) | Консольний застосунок на Python зіставляє варіанти маршрутів із повідомленнями та зонами небезпеки. Повертає попередню оцінку й ідентифікатори спостережень, на яких вона ґрунтується. |
+| [Aventyr AIR](air_capture.py) | Приймає аерокадри з метаданими для локального огляду доріг. Запис і аналіз демонстраційних кадрів відбуваються за тією ж схемою. |
 
 ### Розпізнавання орієнтирів на Android
 
@@ -87,6 +105,22 @@ python route_verdict.py --lang uk --routes routes.json --evidence observations.j
 ```kotlin
 RouteConclusionView.bind(conclusionTextView, reportJson, routeId = selectedRouteId)
 ```
+
+### Aventyr AIR та інтеграція з БПЛА
+
+Консольний модуль приймає зображення у форматі PNG, JPEG або WebP з ідентифікатором кадру, часом знімання з часовим поясом та ідентифікатором камери або наземної станції. Можна додати координати WGS84 та ідентифікатори маршрутів або ребер дорожнього графа. За переданими ідентифікаторами модуль оцінювання прив’язує спостереження до маршрутів. GPS-координати зберігаються разом із кадром у звіті JSON.
+
+Для запуску берлінської симуляції у Windows потрібні Python 3.11+, Pillow та збірка `llama.cpp` у каталозі `work/landmark-check/qwen/runtime/`. Розмістіть `Qwen3-VL-2B-Instruct-Q4_0.gguf` і `mmproj-Qwen3-VL-2B-Instruct-Q8_0.gguf` у каталозі `work/landmark-check/qwen/2b/`. [Збірки llama.cpp](https://github.com/ggml-org/llama.cpp/releases) · [Ваги Qwen](https://huggingface.co/unsloth/Qwen3-VL-2B-Instruct-GGUF/blob/main/Qwen3-VL-2B-Instruct-Q4_0.gguf) · [Візуальний проєктор](https://huggingface.co/ggml-org/Qwen3-VL-2B-Instruct-GGUF/blob/main/mmproj-Qwen3-VL-2B-Instruct-Q8_0.gguf)
+
+```powershell
+python -m pip install Pillow
+python air_capture.py replay work/air-replay
+python air_capture.py analyze work/air-replay --frame Aventyr_Air_03 --lang uk --output work/air-replay/report.json
+```
+
+Команда `replay` записує десять симульованих аерокадрів. У прикладі локальна модель аналізує кадр 03. Під час перевірки Qwen виявила ймовірне підтоплення, а звіт послався на цей кадр у попередженні щодо маршруту.
+
+Для підключення камери викликайте `record_frame()` з адаптера пристрою або перегляньте `python air_capture.py capture --help`, щоб імпортувати експортовані фото. Передайте `--routes routes.json` команді `analyze`, щоб оцінити маршрути за вказаними ідентифікаторами маршрутів або ребер. Інтеграцію перевірено на симульованих кадрах. Перевірка з обладнанням ще попереду. [Реалізація та приклади команд](air_capture.py)
 
 ### Результати перевірки
 

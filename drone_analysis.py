@@ -106,6 +106,9 @@ def analyze_frames(frames, request, lang, simulated):
             "valid_until_utc": metadata.get("valid_until_utc"),
             "condition": None, "description": None, "visual_cue_en": None, "error": None,
         }
+        for key in ("capture_id", "source", "coordinates"):
+            if key in metadata:
+                frame[key] = metadata[key]
         if request is not None:
             try:
                 condition, cue = classify_photo(path, request)
