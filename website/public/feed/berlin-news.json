@@ -1,0 +1,76 @@
+{
+  "feed": "Aventyr Open-Source Berlin Incident Feed (Demo)",
+  "updated_at_utc": "2026-11-28T16:45:00Z",
+  "observations": [
+    {
+      "id": "NEWS-BER-01",
+      "kind": "news",
+      "verified": false,
+      "source": "Berlin Traffic Alert",
+      "title": "BREAKING: Severe Flooding in Central Berlin",
+      "description": "Heavy water accumulation has completely submerged the roadway near the German Chamber of Commerce and Industry (DIHK) on Breite Straße. Road Closed: Traffic is completely blocked in both directions. Emergency and rescue services are on-site. Drivers are urged to avoid the area immediately.",
+      "location": "Breite Straße / DIHK",
+      "route_ids": ["R3"],
+      "affected_edge_ids": ["HAZ002"],
+      "observed_at_utc": "2026-11-28T16:15:00Z",
+      "action": "avoid",
+      "source_url": "./#dispatch-NEWS-BER-01"
+    },
+    {
+      "id": "NEWS-BER-02",
+      "kind": "news",
+      "verified": false,
+      "source": "Berlin Infrastructure Watch",
+      "title": "EMERGENCY: Structural Collapse on Liebknechtbrücke",
+      "description": "A massive asphalt fissure and structural failure have forced the immediate closure of Liebknecht Bridge right next to the Berlin Cathedral (Berliner Dom). Total Road Closure: No vehicles or pedestrians are allowed across. Heavy rescue equipment and police are securing the perimeter. Seek alternative routes.",
+      "location": "Liebknechtbrücke / Berliner Dom",
+      "route_ids": ["R2"],
+      "affected_edge_ids": ["HAZ001"],
+      "observed_at_utc": "2026-11-28T16:22:00Z",
+      "action": "avoid",
+      "source_url": "./#dispatch-NEWS-BER-02"
+    },
+    {
+      "id": "NEWS-BER-03",
+      "kind": "news",
+      "verified": false,
+      "source": "Mitte Mobility Wire",
+      "title": "BERLIN TRAFFIC COLLAPSE — MULTIPLE CLOSURES",
+      "description": "Two major arteries in central Berlin are completely impassable this afternoon, Nov 28: 1) Breite Straße (near DIHK): Closed due to severe flash flooding. 2) Liebknechtbrücke (by Berlin Cathedral): Closed indefinitely after a critical road surface collapse. Navigation systems are rerouting traffic around Mitte. Expect extreme delays.",
+      "location": "Central Berlin (Mitte)",
+      "route_ids": ["R2", "R3"],
+      "affected_edge_ids": ["HAZ001", "HAZ002"],
+      "observed_at_utc": "2026-11-28T16:30:00Z",
+      "action": "caution",
+      "source_url": "./#dispatch-NEWS-BER-03"
+    },
+    {
+      "id": "NEWS-BER-04",
+      "kind": "news",
+      "verified": false,
+      "source": "Berlin Live Driver Alert",
+      "title": "ROAD CLOSURE ALERT (Nov 28, 16:40)",
+      "description": "Do NOT enter Breite Straße near DIHK or cross Liebknecht Bridge near Berliner Dom. Both sections are 100% closed due to extreme flooding and critical bridge damage. Emergency crews are active on both scenes. Reroute immediately.",
+      "location": "Breite Straße & Liebknechtbrücke",
+      "route_ids": ["R2", "R3"],
+      "affected_edge_ids": ["HAZ001", "HAZ002"],
+      "observed_at_utc": "2026-11-28T16:40:00Z",
+      "action": "avoid",
+      "source_url": "./#dispatch-NEWS-BER-04"
+    },
+    {
+      "id": "OFFICIAL-BER-05",
+      "kind": "official",
+      "verified": true,
+      "source": "Berlin Police & Rescue Update",
+      "title": "Official Roadblock Confirmation: Breite Straße & Liebknechtbrücke",
+      "description": "Full roadblocks have been established at Breite Straße (near DIHK) following heavy flooding, and at Liebknechtbrücke near the Cathedral due to a major structural crack in the bridge deck. Both corridors are closed until further notice to ensure public safety and allow emergency operations.",
+      "location": "Breite Straße (DIHK) & Liebknechtbrücke",
+      "route_ids": ["R2", "R3"],
+      "affected_edge_ids": ["HAZ001", "HAZ002"],
+      "observed_at_utc": "2026-11-28T16:45:00Z",
+      "action": "avoid",
+      "source_url": "./#dispatch-OFFICIAL-BER-05"
+    }
+  ]
+}
