@@ -1,0 +1,763 @@
+import '@fontsource-variable/ibm-plex-sans'
+import './style.css'
+import { berlinDispatches, berlinValidation, kotlinSnippet, links, maneuvers, messages, people, verdictCliSnippet } from './content.js'
+import ukrainianSubtitles from './subtitles-uk.vtt?raw'
+import { createRouteMap } from './map.js'
+
+const app = document.querySelector('#app')
+let locale = new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : 'uk'
+let activeRoute = 0
+let activeVerdictTab = 0
+let activeDispatchFilter = 'all'
+let activeAirFrame = 1 // Default to Frame 05 (emergency bridge blockage)
+let lastProgress = 0.65
+let mapController = null
+
+const subtitlesUrl = URL.createObjectURL(new Blob([ukrainianSubtitles], { type: 'text/vtt' }))
+const media = (name) => import.meta.env.BASE_URL + 'media/' + name
+
+function brandSvg() {
+  return `<img class="brand-logo-word" src="${media('logo-wordmark.png')}" alt="Aventyr" width="257" height="80">`
+}
+
+function playIconSvg() {
+  return `<svg class="ui-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.75 13 8l-9 5.25V2.75Z"/></svg>`
+}
+
+function render() {
+  const m = messages[locale]
+  document.documentElement.lang = locale
+  document.title = m.title
+  const desc = document.querySelector('meta[name="description"]')
+  if (desc) desc.content = m.description
+
+  mapController?.dispose()
+
+  const airFrame = m.airFrames[activeAirFrame]
+
+  app.innerHTML = `
+    <a href="#main" class="skip-link">${m.skip}</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#home" aria-label="Aventyr">${brandSvg()}</a>
+        <nav id="navigation" class="site-nav" aria-label="${m.navigation}">
+          ${m.nav.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}
+        </nav>
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="${m.languages}">
+            <button type="button" data-lang="uk" aria-pressed="${locale === 'uk'}">UA</button>
+            <button type="button" data-lang="en" aria-pressed="${locale === 'en'}">EN</button>
+          </div>
+          <a class="header-github" href="${links.github}" target="_blank" rel="noopener" translate="no">GitHub</a>
+          <button type="button" class="btn btn-ink header-cta" data-contact="0">${m.headerAction}</button>
+          <button type="button" class="menu-toggle" aria-label="${m.menu}" aria-expanded="false" aria-controls="navigation">
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="home">
+        <div class="container">
+          <div class="hero-copy">
+            <h1>${m.heroTitle}</h1>
+            <p class="hero-lead">${m.heroLead}</p>
+            <div class="hero-actions">
+              <a class="btn btn-signal" href="#scenario">${m.heroPrimaryCta}</a>
+              <button type="button" class="btn btn-outline" data-film>${playIconSvg()} ${m.heroFilmCta}</button>
+              <a class="text-link" href="${links.release}" target="_blank" rel="noopener">${m.heroReleaseLink}</a>
+            </div>
+          </div>
+
+          <figure class="hero-plate">
+            <img src="${media('air-05.jpg')}" alt="${m.heroCaption}" width="1439" height="810" fetchpriority="high">
+            <figcaption>${m.heroCaption}</figcaption>
+          </figure>
+
+          <dl class="fact-strip">
+            ${m.heroFacts.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join('')}
+          </dl>
+        </div>
+      </section>
+
+      <section class="section-band band-surface" id="scenario">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.scenarioTitle}</h2>
+            <p>${m.scenarioLead}</p>
+          </header>
+
+          <div class="map-instrument">
+            <div class="instrument-bar">
+              <div class="route-switch" role="group" aria-label="${m.routeGroupLabel}">
+                ${m.routes.map((r, i) => `
+                  <button type="button" data-route="${i}" data-tone="${r.tone}" aria-pressed="${activeRoute === i}">
+                    <span class="swatch" aria-hidden="true"></span>${r.name}
+                  </button>`).join('')}
+              </div>
+              <div class="playback-bar">
+                <button type="button" class="btn btn-outline btn-compact" data-sim-toggle>${m.simPlay}</button>
+                <label class="scrubber-label">
+                  <span class="sr-only">${m.scrubLabel}</span>
+                  <input type="range" min="0" max="100" value="${Math.round(lastProgress * 100)}" class="sim-scrubber" data-scrubber>
+                </label>
+              </div>
+            </div>
+
+            <div class="instrument-body">
+              <div class="map-frame">
+                <canvas class="route-canvas" role="img" aria-label="${m.mapAlt}">${m.mapAlt}</canvas>
+                <span class="osm-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+              </div>
+
+              <aside class="telemetry-rail" aria-label="${m.hudTitle}">
+                <h3>${m.hudTitle}</h3>
+                <div class="route-status-banner" data-tone="${m.routes[activeRoute].tone}" aria-live="polite">
+                  <strong data-route-status>${m.routes[activeRoute].status}</strong>
+                  <p data-route-summary>${m.routes[activeRoute].summary}</p>
+                </div>
+
+                <dl class="telemetry-list">
+                  <div>
+                    <dt>${m.hudNetworkLabel}</dt>
+                    <dd>${m.hudNetworkVal}</dd>
+                  </div>
+                  <div>
+                    <dt>${m.hudManeuverLabel}</dt>
+                    <dd>
+                      <span class="code-inline" data-hud-seg translate="no">B03</span>
+                      <span data-hud-turn>—</span>
+                      <small data-hud-street>—</small>
+                    </dd>
+                  </div>
+                  <div data-gnss-row>
+                    <dt>${m.hudGnssLabel}</dt>
+                    <dd>
+                      <strong data-gnss-state>${m.hudGnssNormal}</strong>
+                      <span class="mono-num" data-gnss-acc>±5 м</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>${m.hudCvLabel}</dt>
+                    <dd>
+                      <strong data-cv-name>BRANDENBURG_GATE</strong>
+                      <span class="mono-num" data-cv-conf>0.748</span>
+                    </dd>
+                  </div>
+                </dl>
+
+                <p class="rail-hint">${m.hudHint}</p>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band deferred-section" id="vision">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.visionTitle}</h2>
+            <p>${m.visionLead}</p>
+          </header>
+
+          <div class="vision-grid">
+            <div class="vision-spec">
+              <dl class="spec-list">
+                ${m.visionHow.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join('')}
+              </dl>
+
+              <div class="code-block">
+                <div class="code-head">${m.visionCodeHeading}</div>
+                <pre translate="no"><code>${kotlinSnippet.replaceAll('<', '&lt;')}</code></pre>
+              </div>
+
+              <div class="vision-cta-wrap">
+                <a class="btn btn-ink" href="${links.release}" target="_blank" rel="noopener">${m.visionGithubCta}</a>
+              </div>
+            </div>
+
+            <div class="vision-evidence">
+              <h3>${m.visionRefsHeading}</h3>
+              <div class="ref-strip">
+                ${m.visionRefs.map((ref) => `
+                  <figure class="ref-item">
+                    <img src="${media(ref.img)}" alt="${ref.label}" loading="lazy" width="691" height="320">
+                    <figcaption><code translate="no">${ref.id}</code><span>${ref.label}</span></figcaption>
+                  </figure>`).join('')}
+              </div>
+
+              <h3 class="table-heading">${m.visionTableHeading}</h3>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>${m.visionCols.map((c) => `<th scope="col">${c}</th>`).join('')}</tr>
+                  </thead>
+                  <tbody>
+                    ${berlinValidation.map((row) => `
+                      <tr data-status="${row.status}">
+                        <td translate="no">${row.frame}</td>
+                        <td translate="no">${row.expected === row.returned ? row.returned : `${row.expected} / ${row.returned}`}</td>
+                        <td translate="no"><span class="status-tag">${row.status}</span></td>
+                        <td class="num">${row.sim}</td>
+                        <td class="num">${row.margin}</td>
+                        <td class="num">${row.ms}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <p class="table-note">${m.visionTableNote}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band band-surface deferred-section" id="verdict">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.verdictTitle}</h2>
+            <p>${m.verdictLead}</p>
+          </header>
+
+          <div class="verdict-tabs-wrap">
+            <div class="tablist" role="tablist" aria-label="${m.verdictTabsLabel}">
+              ${m.verdictTabs.map((item, i) => `
+                <button
+                  type="button"
+                  role="tab"
+                  id="verdict-tab-${i}"
+                  aria-selected="${activeVerdictTab === i}"
+                  tabindex="${activeVerdictTab === i ? 0 : -1}"
+                  data-verdict="${i}"
+                >${item.tab}</button>`).join('')}
+            </div>
+
+            <div class="tabpanels">
+              ${m.verdictTabs.map((item, i) => `
+                <div
+                  role="tabpanel"
+                  id="verdict-panel-${i}"
+                  aria-labelledby="verdict-tab-${i}"
+                  ${activeVerdictTab === i ? 'tabindex="0"' : 'hidden="until-found"'}
+                >
+                  <div class="tabpanel-inner">
+                    <div class="tabpanel-main">
+                      <h3>${item.title}</h3>
+                      <p>${item.body}</p>
+                      ${item.code ? `<pre class="cli-pre" translate="no"><code>${verdictCliSnippet}</code></pre>` : ''}
+                      ${item.linkKey ? `<p class="panel-link-row"><a class="text-link" href="${links[item.linkKey]}" target="_blank" rel="noopener">${m.verdictSourceLink}</a></p>` : ''}
+                    </div>
+                    <aside class="tabpanel-status">
+                      <h4>${m.verdictStatusHeading}</h4>
+                      <p>${item.status}</p>
+                    </aside>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band deferred-section" id="dispatches">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.dispatchesTitle}</h2>
+            <p>${m.dispatchesLead}</p>
+          </header>
+
+          <div class="dispatch-toolbar">
+            <div class="dispatch-filters" role="group" aria-label="${m.dispatchesFilterLabel}">
+              ${m.dispatchesFilters.map(([key, label]) => `
+                <button type="button" data-dispatch-filter="${key}" aria-pressed="${activeDispatchFilter === key}">${label}</button>`).join('')}
+            </div>
+            <a class="text-link" href="${import.meta.env.BASE_URL}feed/berlin-news.json" target="_blank" rel="noopener">${m.dispatchesJsonLink}</a>
+          </div>
+
+          <div class="dispatch-list" data-dispatch-list>
+            ${berlinDispatches.map((item) => `
+              <article
+                class="dispatch-item"
+                id="dispatch-${item.id}"
+                data-evidence-id="${item.id}"
+                data-kind="${item.kind}"
+                data-verified="${item.verified}"
+                data-route-ids="${item.routes.join(',')}"
+                ${activeDispatchFilter !== 'all' && activeDispatchFilter !== item.kind ? 'hidden' : ''}
+              >
+                <div class="dispatch-meta">
+                  <span class="dispatch-kind" data-kind="${item.kind}" translate="no">${item.kind === 'official' ? m.dispatchesKindOfficial : m.dispatchesKindNews}</span>
+                  <span class="dispatch-id" translate="no">${item.id}</span>
+                  <span class="dispatch-source">${item.source}</span>
+                  <time datetime="${item.time.replace(' ', 'T').replace(' UTC', ':00Z')}">${item.time}</time>
+                  <span class="dispatch-routes" translate="no">${item.routes.join(', ')} · ${item.hazard}</span>
+                </div>
+                <p class="dispatch-category">${locale === 'en' ? item.categoryEn : item.categoryUk} — <span translate="no">${item.location}</span></p>
+                <h3 translate="no">${item.headline}</h3>
+                <p class="dispatch-body" translate="no">${item.body}</p>
+              </article>`).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band band-surface deferred-section" id="air">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.airTitle}</h2>
+            <p>${m.airLead}</p>
+          </header>
+
+          <div class="air-viewer">
+            <div class="air-controls" role="group" aria-label="${m.airSelectLabel}">
+              ${m.airFrames.map((f, i) => `
+                <button type="button" data-air="${i}" aria-pressed="${activeAirFrame === i}">${f.label}</button>`).join('')}
+            </div>
+            <figure class="air-stage">
+              <img data-air-img src="${media(airFrame.file)}" alt="${airFrame.caption}" width="1439" height="810">
+              <figcaption data-air-caption>${airFrame.caption}</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band deferred-section" id="film">
+        <div class="container film-grid">
+          <div class="film-copy">
+            <h2>${m.filmTitle}</h2>
+            <p>${m.filmLead}</p>
+            <div class="film-actions">
+              <button type="button" class="btn btn-ink" data-film>${playIconSvg()} ${m.filmWatchBtn}</button>
+            </div>
+            <p class="cassini-note">${m.cassiniText} <a class="text-link" href="${links.cassini}" target="_blank" rel="noopener">${m.cassiniLink}</a>.</p>
+          </div>
+          <button type="button" class="film-poster-btn" data-film aria-label="${m.filmWatchBtn}">
+            <img src="${media('banner.jpg')}" alt="" loading="lazy" width="1280" height="720">
+            <span class="film-play-badge" aria-hidden="true">${playIconSvg()} 2:00</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section-band band-surface deferred-section" id="investors">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.investorsTitle}</h2>
+            <p>${m.investorsLead}</p>
+          </header>
+
+          <div class="investors-grid">
+            <div>
+              <h3>${m.roadmapHeading}</h3>
+              <ol class="roadmap-list" role="list">
+                ${m.roadmap.map(([period, stage, desc]) => `
+                  <li>
+                    <div class="roadmap-meta"><strong>${period}</strong><span>${stage}</span></div>
+                    <p>${desc}</p>
+                  </li>`).join('')}
+              </ol>
+            </div>
+
+            <div class="economics-col">
+              <h3>${m.economicsHeading}</h3>
+              <dl class="economics-list">
+                ${m.economicsRows.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join('')}
+              </dl>
+              <div class="economics-actions">
+                <button type="button" class="btn btn-signal" data-contact="1">${m.investorCta}</button>
+                <button type="button" class="btn btn-outline" data-contact="0">${m.pilotCta}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band deferred-section" id="team">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.teamTitle}</h2>
+          </header>
+          <div class="team-grid">
+            ${people.map((p, i) => `
+              <article class="team-member" data-person="${p.file}">
+                <div class="portrait-box">
+                  <img src="${media(p.file + '.jpg')}" alt="${locale === 'uk' ? p.uk : p.en}" loading="lazy" width="480" height="590">
+                </div>
+                <h3>${locale === 'uk' ? p.uk : p.en}</h3>
+                <p>${m.roles[i]}</p>
+              </article>`).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band contact-band" id="contact">
+        <div class="container contact-inner">
+          <div>
+            <h2>${m.contactTitle}</h2>
+            <p>${m.contactBody}</p>
+          </div>
+          <div class="contact-cta-box">
+            <button type="button" class="btn btn-ink" data-contact="0">${m.contactCta}</button>
+            <span>${m.contactNote}</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="brand" href="#home" aria-label="Aventyr">${brandSvg()}</a>
+        <div class="footer-links">
+          <span>${m.footerCopy}</span>
+          <a href="${links.github}" target="_blank" rel="noopener">${m.footerGithub}</a>
+          <a href="#home">${m.up}</a>
+        </div>
+      </div>
+    </footer>
+
+    <dialog class="modal-dialog video-dialog" id="video-dialog" closedby="any" aria-labelledby="video-dialog-title">
+      <h1 id="video-dialog-title" class="sr-only">${m.videoDialogTitle}</h1>
+      <button type="button" class="modal-close" aria-label="${m.close}" data-close>×</button>
+      <video controls playsinline preload="none" width="1280" height="720" poster="${media('film.jpg')}">
+        <source src="${media('aventyr.mp4')}" type="video/mp4">
+        <track kind="subtitles" srclang="uk" label="${m.filmCaptions}" src="${subtitlesUrl}" ${locale === 'uk' ? 'default' : ''}>
+      </video>
+    </dialog>
+
+    <dialog class="modal-dialog contact-dialog" id="contact-dialog" closedby="any" aria-labelledby="contact-dialog-title">
+      <div class="dialog-head">
+        <h1 id="contact-dialog-title">${m.form.title}</h1>
+        <button type="button" class="modal-close" aria-label="${m.close}" data-close>×</button>
+      </div>
+      <div data-contact-fields>
+        <p class="dialog-intro">${m.form.intro}</p>
+        <form id="contact-form" class="contact-form">
+          <label>
+            <span>${m.form.name}</span>
+            <input name="name" autocomplete="name" placeholder="${m.form.namePlaceholder}" required maxlength="100">
+          </label>
+          <label>
+            <span>${m.form.email}</span>
+            <input type="email" name="email" autocomplete="email" spellcheck="false" placeholder="${m.form.emailPlaceholder}" required maxlength="150">
+          </label>
+          <label>
+            <span>${m.form.org}</span>
+            <input name="organisation" autocomplete="organization" placeholder="${m.form.orgPlaceholder}" required maxlength="150">
+          </label>
+          <label>
+            <span>${m.form.subject}</span>
+            <select name="subject">
+              ${m.form.subjects.map((s, i) => `<option value="${i}">${s}</option>`).join('')}
+            </select>
+          </label>
+          <button type="submit" class="btn btn-signal full-width">${m.form.submit}</button>
+        </form>
+      </div>
+      <div data-contact-summary hidden class="contact-summary">
+        <p class="summary-note">${m.form.success}</p>
+        <dl class="summary-dl"></dl>
+        <button type="button" class="btn btn-outline full-width" data-edit>${m.form.back}</button>
+      </div>
+    </dialog>
+  `
+
+  const scrubber = app.querySelector('[data-scrubber]')
+  const simBtn = app.querySelector('[data-sim-toggle]')
+
+  mapController = createRouteMap(app.querySelector('.route-canvas'), {
+    locale,
+    initialRoute: activeRoute,
+    initialProgress: lastProgress,
+    onTelemetry(state) {
+      lastProgress = state.progress
+      if (document.activeElement !== scrubber) {
+        scrubber.value = String(Math.round(state.progress * 100))
+      }
+      simBtn.textContent = state.playing ? m.simPause : m.simPlay
+
+      const stepList = maneuvers[locale]
+      const step = stepList.find((s) => state.progress <= s.until) || stepList.at(-1)
+
+      app.querySelector('[data-hud-seg]').textContent = state.selected === 0 ? step.seg : m.routes[state.selected].code
+      app.querySelector('[data-hud-turn]').textContent = state.blocked ? m.routes[state.selected].status : step.turn
+      app.querySelector('[data-hud-street]').textContent = state.blocked
+        ? m.routes[state.selected].name
+        : `${step.street}, ${step.dist}`
+
+      const gnssRow = app.querySelector('[data-gnss-row]')
+      gnssRow.dataset.tone = state.inEwZone ? 'warn' : state.blocked ? 'danger' : 'ok'
+      app.querySelector('[data-gnss-acc]').textContent = `±${state.gnssAcc} ${locale === 'en' ? 'm' : 'м'}`
+      app.querySelector('[data-gnss-state]').textContent = state.blocked
+        ? m.hudGnssBlocked
+        : state.inEwZone
+        ? m.hudGnssDegraded
+        : m.hudGnssNormal
+
+      const lm = state.nearest
+      app.querySelector('[data-cv-name]').textContent = `${lm.id}: ${locale === 'en' ? lm.en : lm.uk}`
+      app.querySelector('[data-cv-conf]').textContent = `sim ${lm.conf.toFixed(3)}`
+    },
+  })
+
+  scrubber.addEventListener('input', () => {
+    mapController.setProgress(Number(scrubber.value) / 100)
+  })
+
+  bindDialogsAndTabs()
+}
+
+function selectVerdictTab(index, focusTab = false) {
+  activeVerdictTab = index
+  const tabs = [...app.querySelectorAll('[data-verdict]')]
+  const panels = [...app.querySelectorAll('[role="tabpanel"]')]
+  tabs.forEach((tab, i) => {
+    const selected = i === index
+    tab.setAttribute('aria-selected', String(selected))
+    tab.tabIndex = selected ? 0 : -1
+    if (selected) {
+      try {
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' })
+      } catch {
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }
+      if (focusTab) tab.focus()
+    }
+  })
+  panels.forEach((panel, i) => {
+    if (i === index) {
+      panel.removeAttribute('hidden')
+      panel.tabIndex = 0
+    } else {
+      panel.setAttribute('hidden', 'until-found')
+      panel.removeAttribute('tabindex')
+    }
+  })
+}
+
+function selectRoute(index) {
+  activeRoute = index
+  const routeMeta = messages[locale].routes[index]
+  app.querySelectorAll('[data-route]').forEach((btn, i) => {
+    btn.setAttribute('aria-pressed', String(i === index))
+  })
+  const banner = app.querySelector('.route-status-banner')
+  banner.dataset.tone = routeMeta.tone
+  app.querySelector('[data-route-status]').textContent = routeMeta.status
+  app.querySelector('[data-route-summary]').textContent = routeMeta.summary
+  mapController?.selectRoute(index)
+}
+
+function selectDispatchFilter(filter) {
+  activeDispatchFilter = filter
+  app.querySelectorAll('[data-dispatch-filter]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.dispatchFilter === filter))
+  })
+  app.querySelectorAll('.dispatch-item').forEach((item) => {
+    item.hidden = filter !== 'all' && item.dataset.kind !== filter
+  })
+}
+
+function selectAirFrame(index) {
+  activeAirFrame = index
+  const frame = messages[locale].airFrames[index]
+  app.querySelectorAll('[data-air]').forEach((btn, i) => {
+    btn.setAttribute('aria-pressed', String(i === index))
+  })
+  const img = app.querySelector('[data-air-img]')
+  img.src = media(frame.file)
+  img.alt = frame.caption
+  app.querySelector('[data-air-caption]').textContent = frame.caption
+}
+
+function setMobileMenu(open) {
+  const btn = app.querySelector('.menu-toggle')
+  const header = app.querySelector('.site-header')
+  if (!btn || !header) return
+  btn.setAttribute('aria-expanded', String(open))
+  header.classList.toggle('menu-open', open)
+}
+
+function showContactSummary(show, moveFocus = true) {
+  const f = messages[locale].form
+  app.querySelector('[data-contact-fields]').hidden = show
+  app.querySelector('[data-contact-summary]').hidden = !show
+  app.querySelector('#contact-dialog-title').textContent = show ? f.done : f.title
+  if (moveFocus) {
+    app.querySelector(show ? '[data-edit]' : '#contact-form input')?.focus()
+  }
+}
+
+function bindDialogsAndTabs() {
+  const videoDialog = app.querySelector('#video-dialog')
+  const contactDialog = app.querySelector('#contact-dialog')
+  const video = videoDialog.querySelector('video')
+
+  videoDialog.addEventListener('close', () => {
+    video.pause()
+    videoDialog.returnValue = ''
+  })
+  contactDialog.addEventListener('close', () => {
+    contactDialog.returnValue = ''
+  })
+
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const isOutside = (e, dlg) => {
+      const r = dlg.getBoundingClientRect()
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+    }
+    for (const dlg of [videoDialog, contactDialog]) {
+      let downOutside = false
+      dlg.addEventListener('pointerdown', (e) => {
+        downOutside = e.target === dlg && isOutside(e, dlg)
+      })
+      dlg.addEventListener('pointerup', (e) => {
+        if (downOutside && e.target === dlg && isOutside(e, dlg)) dlg.close()
+        downOutside = false
+      })
+    }
+  }
+
+  app.querySelectorAll('[role="tabpanel"]').forEach((panel, i) => {
+    panel.addEventListener('beforematch', () => selectVerdictTab(i, false))
+  })
+
+  const form = app.querySelector('#contact-form')
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const f = messages[locale].form
+    const values = new FormData(form)
+    const list = app.querySelector('.summary-dl')
+    const rows = [
+      [f.name, values.get('name')],
+      [f.email, values.get('email')],
+      [f.org, values.get('organisation')],
+      [f.subject, f.subjects[Number(values.get('subject'))]],
+    ]
+    list.replaceChildren(
+      ...rows.flatMap(([label, val]) => {
+        const dt = document.createElement('dt')
+        const dd = document.createElement('dd')
+        dt.textContent = label
+        dd.textContent = String(val || '')
+        return [dt, dd]
+      }),
+    )
+    showContactSummary(true)
+  })
+}
+
+app.addEventListener('click', (event) => {
+  const target = event.target.closest('button, a')
+  if (!target) return
+  const { lang, route, verdict, air, contact, dispatchFilter } = target.dataset
+
+  if (dispatchFilter !== undefined) {
+    selectDispatchFilter(dispatchFilter)
+    return
+  }
+
+  if (lang && lang !== locale) {
+    const scrollY = window.scrollY
+    locale = lang
+    if (location.protocol !== 'file:') {
+      const nextUrl = new URL(location.href)
+      if (locale === 'uk') nextUrl.searchParams.delete('lang')
+      else nextUrl.searchParams.set('lang', locale)
+      history.replaceState(null, '', nextUrl)
+    }
+    render()
+    window.scrollTo({ top: scrollY, behavior: 'instant' })
+    app.querySelector(`[data-lang="${lang}"]`)?.focus({ preventScroll: true })
+    return
+  }
+
+  if (route !== undefined) {
+    selectRoute(Number(route))
+    return
+  }
+
+  if (target.hasAttribute('data-sim-toggle')) {
+    const playing = mapController?.togglePlay()
+    target.textContent = playing ? messages[locale].simPause : messages[locale].simPlay
+    return
+  }
+
+  if (verdict !== undefined) {
+    selectVerdictTab(Number(verdict), false)
+    return
+  }
+
+  if (air !== undefined) {
+    selectAirFrame(Number(air))
+    return
+  }
+
+  if (target.hasAttribute('data-film')) {
+    const dlg = app.querySelector('#video-dialog')
+    dlg.showModal()
+    dlg.querySelector('video')?.play().catch(() => {})
+    return
+  }
+
+  if (contact !== undefined) {
+    const dlg = app.querySelector('#contact-dialog')
+    const form = dlg.querySelector('form')
+    form.reset()
+    form.elements.subject.value = contact
+    showContactSummary(false, false)
+    dlg.showModal()
+    return
+  }
+
+  if (target.hasAttribute('data-edit')) {
+    showContactSummary(false)
+    return
+  }
+
+  if (target.hasAttribute('data-close')) {
+    const dlg = target.closest('dialog')
+    dlg?.querySelector('video')?.pause()
+    dlg?.close()
+    return
+  }
+
+  if (target.classList.contains('menu-toggle')) {
+    setMobileMenu(target.getAttribute('aria-expanded') !== 'true')
+    return
+  }
+
+  if (target.closest('#navigation')) {
+    setMobileMenu(false)
+  }
+})
+
+app.addEventListener('keydown', (event) => {
+  const menuBtn = app.querySelector('.menu-toggle')
+  if (event.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') {
+    setMobileMenu(false)
+    menuBtn.focus()
+    return
+  }
+
+  const tab = event.target.closest('[role="tab"]')
+  if (!tab) return
+  const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')]
+  const current = tabs.indexOf(tab)
+  const keys = {
+    ArrowRight: current + 1,
+    ArrowDown: current + 1,
+    ArrowLeft: current - 1,
+    ArrowUp: current - 1,
+    Home: 0,
+    End: tabs.length - 1,
+  }
+  if (!(event.key in keys)) return
+  event.preventDefault()
+  selectVerdictTab((keys[event.key] + tabs.length) % tabs.length, true)
+})
+
+render()
+
+window.addEventListener('pagehide', ({ persisted }) => {
+  if (persisted) return
+  mapController?.dispose()
+  URL.revokeObjectURL(subtitlesUrl)
+})
