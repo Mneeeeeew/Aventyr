@@ -25,6 +25,12 @@ active for 24 hours by default. Adjust this with --max-age-hours.
 The module reads exported reports and hazard maps.
 The report includes a short conclusion for the app and one for each route.
 
+Berlin news replay: python route_verdict.py --berlin-news-demo --lang en --output berlin.json
+This loads the Aventyr site's simulated dispatches and assesses R1, R2 and R3.
+Pass a saved feed JSON after --berlin-news-demo for offline replay. Add
+--routes to supply your own route definitions or --drone-demo to combine
+the dispatches with the Berlin aerial replay. --as-of sets the replay time.
+
 Drone demo: python route_verdict.py --drone-demo --lang en --output air.json
 For other images, use --drone-dir photos. To use observations in route
 assessments, pass --routes and --drone-manifest flight.json. For example:
@@ -51,6 +57,7 @@ from datetime import datetime, timedelta, timezone
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 import drone_analysis
@@ -59,6 +66,15 @@ import drone_analysis
 ROOT = Path(__file__).resolve().parent
 DEMO_DATA = ROOT / "offline_route_demo — копия" / "data"
 AIR_DEMO = ROOT / "Aventyr_Air_10_Frames"
+BERLIN_SITE = "https://aventyr-nav.pages.dev/"
+BERLIN_FEED_URL = BERLIN_SITE + "feed/berlin-news.json"
+BERLIN_FEED_NAME = "Aventyr Open-Source Berlin Incident Feed (Demo)"
+BERLIN_AIR_ROUTES = {"R1": "berlin_detour", "R2": "berlin_bridge", "R3": "berlin_flood"}
+BERLIN_ROUTES = (
+    ("R1", "Північний об’їзд", "Northern detour"),
+    ("R2", "Liebknechtbrücke", "Liebknechtbrücke"),
+    ("R3", "Breite Straße", "Breite Straße"),
+)
 QWEN = ROOT / "work" / "landmark-check" / "qwen"
 SERVER = QWEN / "runtime" / "llama-server.exe"
 WEIGHTS = QWEN / "0.8b" / "Qwen3.5-0.8B-Q4_0.gguf"
@@ -80,6 +96,7 @@ REPORT_TEXT = {
         "photo_unclear": "За наявними аерофото дорожні умови потребують додаткової перевірки.",
         "photo_normal": "На видимих ділянках проаналізованих аерофото явних небезпек не виявлено.",
         "reported": "Джерело повідомляє — «{title}».",
+        "reported_obstructions": "Джерела повідомляють про перешкоди на маршрутах {routes}.",
         "verified_closure": "Підтверджене перекриття — «{title}».",
         "verified_reopening": "Підтверджено відновлення руху — «{title}».",
         "simulation": "Симуляція.",
@@ -96,6 +113,7 @@ REPORT_TEXT = {
         "photo_unclear": "The available aerial photos leave the road conditions uncertain. The section needs review.",
         "photo_normal": "No obvious hazards are visible on the road sections shown in the analyzed aerial photos.",
         "reported": "A source reports “{title}”.",
+        "reported_obstructions": "Sources report obstructions on {routes}.",
         "verified_closure": "Confirmed closure — “{title}”.",
         "verified_reopening": "Confirmed reopening — “{title}”.",
         "simulation": "Simulation.",
@@ -142,6 +160,12 @@ route_ids та/або affected_edge_ids, observed_at_utc або valid_from_utc.
 Модуль читає готові витяги повідомлень і карти небезпек.
 Звіт містить короткий висновок для екрана застосунку та висновок для кожного маршруту.
 
+Симуляція новин Берліна: python route_verdict.py --berlin-news-demo --output berlin.json
+Команда завантажує навчальну стрічку Aventyr та оцінює маршрути R1, R2 і R3.
+Передайте збережений JSON після --berlin-news-demo для офлайн-відтворення.
+Додайте --routes для власних маршрутів або --drone-demo для поєднання з
+аерознімками Берліна. Параметр --as-of задає час відтворення.
+
 Демо з фото: python route_verdict.py --drone-demo --output air.json
 Для інших кадрів використовуйте --drone-dir photos. Щоб врахувати фото в оцінці
 маршруту, додайте --routes та --drone-manifest flight.json. Наприклад:
@@ -158,6 +182,8 @@ OPTION_HELP = {
     "routes": ("Альтернативи у JSON або маршрути в GeoJSON", "Route alternatives in JSON or routes in GeoJSON"),
     "route_id": ("Вибрати маршрут за ID. Можна повторювати", "Select a route by ID. May be repeated"),
     "evidence": ("Новини та інші спостереження у JSON", "News and other observations in JSON"),
+    "berlin_news_demo": ("Симуляція з JSON-стрічкою Aventyr. Необов’язковий шлях до копії",
+                         "Simulate monitoring with the Aventyr feed or an optional local copy"),
     "sentinel": ("Зони небезпеки Sentinel/Copernicus у GeoJSON", "Sentinel/Copernicus hazard areas in GeoJSON"),
     "drone_demo": ("Симуляція з 10 аерофотознімками Берліна", "Berlin simulation with 10 aerial photos"),
     "drone_dir": ("Папка з кадрами дрона", "Directory of drone photos"),
@@ -248,12 +274,56 @@ def load_routes(path, selected):
     }
 
 
+def observation_records(data, source):
+    records = data.get("observations", data.get("events")) if isinstance(data, dict) else data
+    if not isinstance(records, list) or any(not isinstance(item, dict) for item in records):
+        raise ValueError(f"{source}: expected an observations or events array of objects")
+    return records
+
+
+def prepare_berlin_feed(data, source):
+    if not isinstance(data, dict) or data.get("feed") != BERLIN_FEED_NAME:
+        raise ValueError(f"{source}: expected the Aventyr Berlin demo feed")
+    published = utc_time(data.get("updated_at_utc"))
+    records = []
+    for item in observation_records(data, source):
+        item_id = identifier(item.get("id"))
+        records.append({**item, "kind": "news", "verified": False, "simulation": True,
+                        "source_kind": item.get("kind"),
+                        "source_url": f"{BERLIN_SITE}#dispatch-{quote(item_id, safe='')}"})
+    return records, published
+
+
 def load_observations(path):
     data = read_json(path)
-    records = data if isinstance(data, list) else data.get("observations", data.get("events"))
-    if not isinstance(records, list) or any(not isinstance(item, dict) for item in records):
-        raise ValueError(f"{path}: expected an observations or events array of objects")
-    return records
+    if isinstance(data, dict) and data.get("feed") == BERLIN_FEED_NAME:
+        return prepare_berlin_feed(data, path)[0]
+    return observation_records(data, path)
+
+
+def load_berlin_feed(path):
+    if path is not None:
+        return prepare_berlin_feed(read_json(path), path)
+    limit = 256 * 1024
+    request = Request(BERLIN_FEED_URL, headers={"Accept": "application/json",
+                                               "User-Agent": "Aventyr-Route-Verdict/1.0"})
+    try:
+        with build_opener(RefuseRedirects()).open(request, timeout=15) as response:
+            raw = response.read(limit + 1)
+    except HTTPException as exc:
+        raise OSError("The Berlin dispatch feed download was interrupted") from exc
+    if len(raw) > limit:
+        raise ValueError("The Berlin dispatch feed exceeds the size limit")
+    return prepare_berlin_feed(json.loads(raw), BERLIN_FEED_URL)
+
+
+def berlin_routes(selected, lang):
+    routes = {route_id: {"id": route_id, "name": name_uk if lang == "uk" else name_en,
+                         "edge_ids": [], "geometry": None}
+              for route_id, name_uk, name_en in BERLIN_ROUTES}
+    if set(selected) - routes.keys():
+        raise ValueError("The requested routes are absent from the Berlin news demo")
+    return {route_id: routes[route_id] for route_id in selected} if selected else routes
 
 
 def load_satellite(paths, routes, lang="uk"):
@@ -310,7 +380,8 @@ def active_evidence(records, as_of, max_age, demo):
         status = record.get("status", "")
         if status in {"archived_example", "archived", "resolved", "cancelled", "inactive"}:
             continue
-        if status == "active_in_demo" and not demo:
+        simulated = record.get("simulation") is True
+        if (status == "active_in_demo" or simulated) and not demo:
             continue
         try:
             observed = utc_time(record.get("observed_at_utc") or record.get("valid_from_utc"))
@@ -329,14 +400,15 @@ def active_evidence(records, as_of, max_age, demo):
             "title": record.get("title") or "",
             "description": record.get("description") or "",
             "action": record.get("action"),
-            "verified": (kind == "official" and record.get("verified") is True)
-            or (demo and status == "active_in_demo"),
+            "verified": not simulated and ((kind == "official" and record.get("verified") is True)
+                                           or (demo and status == "active_in_demo")),
             "route_ids": identifiers(record.get("route_ids", [])),
             "affected_edge_ids": identifiers(record.get("affected_edge_ids", [])),
             "source_ids": identifiers(record.get("source_ids", [])),
             "source_url": record.get("source_url"),
             "observed_at_utc": observed.isoformat(),
             "valid_until_utc": ends.isoformat(),
+            **{key: record[key] for key in ("source", "source_kind", "location", "simulation") if key in record},
         })
     return sorted(result, key=evidence_priority, reverse=True)
 
@@ -424,6 +496,7 @@ def llm_decision(connection, model, route, evidence, labels):
             "affected_edge_ids": item["affected_edge_ids"],
             "satellite_hazard_intersects_route": item["kind"] == "sentinel",
             "title": str(item["title"])[:160], "description": str(item["description"])[:400],
+            **{key: str(item[key])[:120] for key in ("source", "location") if item.get(key)},
         } for item in evidence],
     }
     prompt = json.dumps(prompt_data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
@@ -459,9 +532,11 @@ def shorten(text, limit=CONCLUSION_LIMIT):
 
 def route_conclusion(decision, evidence, source, lang):
     cited = set(decision["evidence_ids"])
-    observation = next((item for item in evidence if item["id"] in cited and item["title"]), None)
-    if observation is None:
+    observations = [item for item in evidence if item["id"] in cited and item["title"]]
+    if not observations:
         return decision["reason"]
+    observation = next((item for item in observations if item.get("simulation") and item["kind"] == "news"
+                        and len(item["route_ids"]) == 1), observations[0])
     title = shorten(" ".join(str(observation["title"]).split()).rstrip(".!?"), 140)
     if not title:
         return decision["reason"]
@@ -621,6 +696,8 @@ def main():
     route_input.add_argument("--drone-demo", action="store_true", help=help_text["drone_demo"])
     parser.add_argument("--route-id", action="append", default=[], help=help_text["route_id"])
     parser.add_argument("--evidence", action="append", type=Path, default=[], help=help_text["evidence"])
+    parser.add_argument("--berlin-news-demo", nargs="?", const=BERLIN_FEED_URL, metavar="FEED_JSON",
+                        help=help_text["berlin_news_demo"])
     parser.add_argument("--sentinel", action="append", type=Path, default=[], help=help_text["sentinel"])
     parser.add_argument("--drone-dir", type=Path, help=help_text["drone_dir"])
     parser.add_argument("--drone-manifest", type=Path, help=help_text["drone_manifest"])
@@ -631,17 +708,21 @@ def main():
     parser.add_argument("--llama-server", type=Path, default=SERVER, help=help_text["llama_server"])
     parser.add_argument("--output", type=Path, help=help_text["output"])
     args = parser.parse_args()
+    berlin_news = args.berlin_news_demo is not None
     if not math.isfinite(args.max_age_hours) or args.max_age_hours <= 0:
         parser.error("--max-age-hours must be a finite positive number")
-    if not (args.demo or args.drone_demo or args.routes or args.drone_dir):
-        parser.error("Choose --demo, --routes, --drone-demo or --drone-dir")
+    if not (args.demo or args.drone_demo or args.routes or args.drone_dir or berlin_news):
+        parser.error("Choose --demo, --routes, --drone-demo, --drone-dir or --berlin-news-demo")
+    if args.demo and berlin_news:
+        parser.error("--berlin-news-demo cannot be combined with the Listvensk demo")
     if args.drone_demo and (args.drone_dir or args.drone_manifest):
         parser.error("--drone-demo uses the bundled photos and route assignments")
     if args.drone_manifest and not args.drone_dir:
         parser.error("--drone-manifest requires --drone-dir")
     if args.drone_demo:
         args.drone_dir = AIR_DEMO
-        args.as_of = args.as_of or "2026-11-28T10:00:00Z"
+        if not berlin_news:
+            args.as_of = args.as_of or "2026-11-28T10:00:00Z"
     if args.demo:
         args.routes = DEMO_DATA / "route.json"
         args.as_of = args.as_of or "2026-11-23T14:14:04Z"
@@ -654,6 +735,16 @@ def main():
 
     try:
         inputs = [args.routes, weights, projector, args.llama_server, args.drone_manifest, *args.evidence, *args.sentinel]
+        dispatches = []
+        if berlin_news:
+            feed_path = None if args.berlin_news_demo == BERLIN_FEED_URL else Path(args.berlin_news_demo)
+            inputs.append(feed_path)
+            dispatches, published = load_berlin_feed(feed_path)
+            args.as_of = args.as_of or published.isoformat()
+            if args.drone_demo:
+                for item in dispatches:
+                    item["route_ids"] = [BERLIN_AIR_ROUTES.get(route_id, route_id)
+                                         for route_id in identifiers(item.get("route_ids", []))]
         if args.demo:
             inputs.append(DEMO_DATA / "events.json")
         as_of = utc_time(args.as_of) if args.as_of else datetime.now(timezone.utc)
@@ -664,7 +755,10 @@ def main():
             if args.route_id:
                 routes = {route_id: routes[route_id] for route_id in args.route_id}
         else:
-            routes = load_routes(args.routes, args.route_id) if args.routes else {}
+            if args.routes:
+                routes = load_routes(args.routes, args.route_id)
+            else:
+                routes = berlin_routes(args.route_id, args.lang) if berlin_news else {}
             manifest = read_json(args.drone_manifest) if args.drone_manifest else {}
         frames = []
         simulated_frames = False
@@ -687,16 +781,29 @@ def main():
                 if record["id"] in demo_text:
                     record["title"], record["description"] = demo_text[record["id"]]
         records.extend(item for path in args.evidence for item in load_observations(path))
+        records.extend(dispatches)
         if args.sentinel:
             if not routes:
                 raise ValueError("--sentinel requires route geometry")
             records.extend(load_satellite(args.sentinel, routes, args.lang))
-        demo = args.demo or args.drone_demo
+        demo = args.demo or args.drone_demo or berlin_news
         max_age = timedelta(hours=args.max_age_hours)
         evidence = active_evidence(records, as_of, max_age, demo)
         result = evaluate(routes, evidence, as_of, weights, demo, args.lang, frames=frames,
                           simulated_frames=simulated_frames, projector=projector, server=args.llama_server,
                           max_age=max_age)
+        if berlin_news:
+            result["dispatch_feed"] = {"url": BERLIN_FEED_URL, "updated_at_utc": published.isoformat(),
+                                       "observations_loaded": len(dispatches), "simulation": True}
+            messages = REPORT_TEXT[args.lang]
+            simulation_label = messages["simulation"]
+            avoided = [shorten(str(route["route_name"]), 48) for route in result["routes"]
+                       if route["decision"] == "avoid"]
+            if len(avoided) > 1:
+                overview = messages["reported_obstructions"].format(routes=", ".join(avoided))
+                result["conclusion"] = shorten(f"{simulation_label} {overview}")
+            for route in result["routes"]:
+                route["conclusion"] = shorten(f'{simulation_label} {route["conclusion"]}')
         write_report(result, args.output)
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
         label = "Error" if english else "Помилка"
