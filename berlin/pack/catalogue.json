@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "landmarks": [
+    {
+      "id": "VICTORY_COLUMN",
+      "name": "Siegessäule / Колонна Победы",
+      "segments": [],
+      "photos": [
+        "victory_column-87.png",
+        "victory_column-88.png",
+        "victory_column-89.png",
+        "victory_column-90.png"
+      ]
+    },
+    {
+      "id": "BRANDENBURG_GATE",
+      "name": "Brandenburger Tor / Бранденбургские ворота",
+      "segments": [],
+      "photos": [
+        "brandenburg_gate-93.png",
+        "brandenburg_gate-94.png",
+        "brandenburg_gate-95.png",
+        "brandenburg_gate-96.png"
+      ]
+    },
+    {
+      "id": "MARIENKIRCHE",
+      "name": "Marienkirche / Церковь Святой Марии",
+      "segments": [],
+      "photos": [
+        "marienkirche-99.png",
+        "marienkirche-100.png",
+        "marienkirche-101.png",
+        "marienkirche-103.png"
+      ]
+    }
+  ]
+}
