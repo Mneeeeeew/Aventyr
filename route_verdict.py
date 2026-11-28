@@ -23,6 +23,16 @@ Use source_url for the original link and title for the hazard type. Polygon
 intersection checks require Shapely. Records without valid_until_utc stay
 active for 24 hours by default. Adjust this with --max-age-hours.
 The module reads exported reports and hazard maps.
+
+Drone demo: python route_verdict.py --drone-demo --lang en --output air.json
+For other images, use --drone-dir photos. To use observations in route
+assessments, pass --routes and --drone-manifest flight.json. For example:
+{"frames":[{"file":"air_01.jpg","route_ids":["R3"],
+            "observed_at_utc":"2026-11-28T10:00:00Z"}]}
+The manifest also accepts affected_edge_ids, valid_until_utc and simulation.
+The report includes the model's visible cues in visual_cue_en.
+Photos require Pillow and a local vision model with a matching projector.
+To use a separate installation, pass --llama-server, --weights and --mmproj.
 """
 
 import argparse
@@ -42,12 +52,20 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+import drone_analysis
+
 
 ROOT = Path(__file__).resolve().parent
 DEMO_DATA = ROOT / "offline_route_demo — копия" / "data"
+AIR_DEMO = ROOT / "Aventyr_Air_10_Frames"
 QWEN = ROOT / "work" / "landmark-check" / "qwen"
 SERVER = QWEN / "runtime" / "llama-server.exe"
 WEIGHTS = QWEN / "0.8b" / "Qwen3.5-0.8B-Q4_0.gguf"
+AIR_WEIGHTS = QWEN / "2b" / "Qwen3-VL-2B-Instruct-Q4_0.gguf"
+PROJECTORS = {
+    WEIGHTS: WEIGHTS.with_name("mmproj-Qwen3.5-0.8B-Q8_0.gguf"),
+    AIR_WEIGHTS: AIR_WEIGHTS.with_name("mmproj-Qwen3-VL-2B-Instruct-Q8_0.gguf"),
+}
 LABELS = ("avoid", "caution", "clear", "review")
 REPORT_TEXT = {
     "uk": {
@@ -108,6 +126,16 @@ route_ids та/або affected_edge_ids, observed_at_utc або valid_from_utc.
 перетинів потрібен Shapely. Записи без valid_until_utc враховуються 24 години.
 Щоб змінити цей строк, використовуйте --max-age-hours.
 Модуль читає готові витяги повідомлень і карти небезпек.
+
+Демо з фото: python route_verdict.py --drone-demo --output air.json
+Для інших кадрів використовуйте --drone-dir photos. Щоб врахувати фото в оцінці
+маршруту, додайте --routes та --drone-manifest flight.json. Наприклад:
+{"frames":[{"file":"air_01.jpg","route_ids":["R3"],
+            "observed_at_utc":"2026-11-28T10:00:00Z"}]}
+У маніфесті також підтримуються affected_edge_ids, valid_until_utc і simulation.
+У полі visual_cue_en звіт містить опис видимих ознак англійською.
+Для аналізу потрібні Pillow і локальна модель з відповідним проєктором.
+Для окремої інсталяції вкажіть --llama-server, --weights та --mmproj.
 """
 OPTION_HELP = {
     "lang": ("Мова довідки та звіту. Типово uk", "Help and report language. Defaults to uk"),
@@ -116,10 +144,15 @@ OPTION_HELP = {
     "route_id": ("Вибрати маршрут за ID. Можна повторювати", "Select a route by ID. May be repeated"),
     "evidence": ("Новини та інші спостереження у JSON", "News and other observations in JSON"),
     "sentinel": ("Зони небезпеки Sentinel/Copernicus у GeoJSON", "Sentinel/Copernicus hazard areas in GeoJSON"),
+    "drone_demo": ("Симуляція з 10 аерофотознімками Берліна", "Berlin simulation with 10 aerial photos"),
+    "drone_dir": ("Папка з кадрами дрона", "Directory of drone photos"),
+    "drone_manifest": ("JSON з часом зйомки та прив’язкою до маршруту", "JSON mapping photos to capture times and routes"),
     "as_of": ("Час оцінки у форматі ISO 8601. Для демо типовий час сценарію",
               "Assessment time in ISO 8601. The demo defaults to the scenario time"),
     "max_age": ("Строк дії записів без valid_until_utc", "Lifetime of records without valid_until_utc"),
     "weights": ("Локальні ваги моделі у форматі GGUF", "Local model weights in GGUF format"),
+    "mmproj": ("Проєктор GGUF для моделі зору", "GGUF projector for the vision model"),
+    "llama_server": ("Шлях до локального llama-server", "Path to the local llama-server executable"),
     "output": ("Шлях до звіту JSON. Типово stdout", "JSON report path. Defaults to stdout"),
 }
 WARNINGS = {"caution", "slow_down"}
@@ -288,10 +321,12 @@ def active_evidence(records, as_of, max_age, demo):
             "observed_at_utc": observed.isoformat(),
             "valid_until_utc": ends.isoformat(),
         })
-    return sorted(result, key=lambda item: (
-        item["verified"] and item["action"] == "avoid", item["action"] in ACTIONABLE,
-        item["verified"], item["observed_at_utc"],
-    ), reverse=True)
+    return sorted(result, key=evidence_priority, reverse=True)
+
+
+def evidence_priority(item):
+    return (item["verified"] and item["action"] == "avoid", item["action"] in ACTIONABLE,
+            item["verified"], item["observed_at_utc"])
 
 
 class RefuseRedirects(HTTPRedirectHandler):
@@ -320,20 +355,23 @@ def local_json(port, key, path, payload=None, timeout=45):
 
 
 @contextmanager
-def local_model(weights):
-    if not SERVER.is_file() or not weights.is_file():
-        raise OSError(f"Check that llama-server.exe and the model weights at {weights} exist")
+def local_model(weights, projector=None, server=SERVER):
+    for path in (server, weights, projector):
+        if path is not None and not path.is_file():
+            raise OSError(f"Required local model file is missing: {path}")
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
     key = secrets.token_hex(24)
-    command = [str(SERVER), "--model", str(weights.resolve()), "--alias", weights.stem,
+    command = [str(server.resolve()), "--model", str(weights.resolve()), "--alias", weights.stem,
                "--host", "127.0.0.1", "--port", str(port), "--api-key", key,
                "--ctx-size", "8192", "--parallel", "1", "--n-gpu-layers", "0",
                "--reasoning", "off", "--no-webui", "--threads", "6"]
+    if projector is not None:
+        command.extend(["--mmproj", str(projector.resolve()), "--no-mmproj-offload"])
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                          cwd=SERVER.parent, creationflags=flags) as process:
+                          cwd=server.resolve().parent, creationflags=flags) as process:
         try:
             deadline = time.monotonic() + 45
             while process.poll() is None and time.monotonic() < deadline:
@@ -408,7 +446,7 @@ def route_verdict(route, evidence, connection, model, lang="uk"):
     labels = LABELS if can_clear else ("avoid", "caution", "review")
     if closures:
         labels = ("avoid",)
-    elif any(item["kind"] == "sentinel" or (item["verified"] and item["action"] in WARNINGS)
+    elif any(item["kind"] in {"sentinel", "drone"} or (item["verified"] and item["action"] in WARNINGS)
              for item in shown):
         labels = ("caution",) if all(item["action"] in WARNINGS for item in evidence) else ("avoid", "caution")
     answer = None
@@ -435,28 +473,48 @@ def route_verdict(route, evidence, connection, model, lang="uk"):
             "llm_evidence_count": len(shown) if connection else 0, "observations": evidence}
 
 
-def evaluate(routes, evidence, as_of, weights, demo, lang="uk"):
-    by_route = {}
-    for route_id, route in routes.items():
-        edges = set(route["edge_ids"])
-        by_route[route_id] = [item for item in evidence if route_id in item["route_ids"]
-                              or edges.intersection(item["affected_edge_ids"])]
+def match_evidence(route, evidence):
+    edges = set(route["edge_ids"])
+    return [item for item in evidence if route["id"] in item["route_ids"]
+            or edges.intersection(item["affected_edge_ids"])]
 
+
+def evaluate(routes, evidence, as_of, weights, demo, lang="uk", *, frames=(), simulated_frames=False,
+             projector=None, server=SERVER, max_age=timedelta(hours=24)):
+    by_route = {route_id: match_evidence(route, evidence) for route_id, route in routes.items()}
     model = weights.stem
 
     def report(connection):
-        return [route_verdict(route, by_route[route_id], connection, model, lang)
-                for route_id, route in routes.items()]
+        def request_vision(payload):
+            port, key = connection
+            return local_json(port, key, "/v1/chat/completions", {**payload, "model": model}, timeout=75)
+
+        photographs = drone_analysis.analyze_frames(frames, request_vision if connection else None,
+                                                    lang, simulated_frames)
+        drone_evidence = active_evidence(drone_analysis.hazard_records(photographs, demo), as_of, max_age, demo)
+        duplicates = {item["id"] for item in evidence}.intersection(item["id"] for item in drone_evidence)
+        if duplicates:
+            raise ValueError(f"Duplicate observation IDs: {', '.join(sorted(duplicates))}")
+        verdicts = []
+        for route_id, route in routes.items():
+            matched = by_route[route_id] + match_evidence(route, drone_evidence)
+            matched.sort(key=evidence_priority, reverse=True)
+            verdicts.append(route_verdict(route, matched, connection, model, lang))
+        return verdicts, photographs
 
     startup_error = None
     try:
-        with (local_model(weights) if any(by_route.values()) else nullcontext()) as connection:
-            verdicts = report(connection)
+        run_model = local_model(weights, projector, server) if frames or any(by_route.values()) else nullcontext()
+        with run_model as connection:
+            verdicts, photographs = report(connection)
     except OSError as exc:
         startup_error = str(exc)
-        verdicts = report(None)
-    return {"evaluated_at_utc": as_of.isoformat(), "simulation": demo, "preliminary": True,
-            "model": model, "model_error": startup_error, "routes": verdicts}
+        verdicts, photographs = report(None)
+    result = {"evaluated_at_utc": as_of.isoformat(), "simulation": demo, "preliminary": True,
+              "model": model, "model_error": startup_error, "routes": verdicts}
+    if photographs:
+        result["drone_frames"] = photographs
+    return result
 
 
 def write_report(report, path):
@@ -474,6 +532,21 @@ def write_report(report, path):
         temp_path.unlink(missing_ok=True)
 
 
+def validate_frame_metadata(frames):
+    for path, metadata in frames:
+        routes = identifiers(metadata.get("route_ids", []))
+        edges = identifiers(metadata.get("affected_edge_ids", []))
+        observed = metadata.get("observed_at_utc")
+        until = metadata.get("valid_until_utc")
+        try:
+            if observed is not None or until is not None or routes or edges:
+                observed = utc_time(observed)
+                if until is not None and utc_time(until) <= observed:
+                    raise ValueError("valid_until_utc must follow observed_at_utc")
+        except ValueError as exc:
+            raise ValueError(f"{path.name}: {exc}") from exc
+
+
 def main():
     language_parser = argparse.ArgumentParser(add_help=False)
     language_option = language_parser.add_argument("--lang", choices=("uk", "en"), default="uk")
@@ -483,31 +556,68 @@ def main():
     language_option.help = help_text["lang"]
     parser = argparse.ArgumentParser(parents=[language_parser], description=__doc__ if english else UK_HELP,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    route_input = parser.add_mutually_exclusive_group(required=True)
+    route_input = parser.add_mutually_exclusive_group()
     route_input.add_argument("--demo", action="store_true", help=help_text["demo"])
     route_input.add_argument("--routes", type=Path, help=help_text["routes"])
+    route_input.add_argument("--drone-demo", action="store_true", help=help_text["drone_demo"])
     parser.add_argument("--route-id", action="append", default=[], help=help_text["route_id"])
     parser.add_argument("--evidence", action="append", type=Path, default=[], help=help_text["evidence"])
     parser.add_argument("--sentinel", action="append", type=Path, default=[], help=help_text["sentinel"])
+    parser.add_argument("--drone-dir", type=Path, help=help_text["drone_dir"])
+    parser.add_argument("--drone-manifest", type=Path, help=help_text["drone_manifest"])
     parser.add_argument("--as-of", help=help_text["as_of"])
     parser.add_argument("--max-age-hours", type=float, default=24, help=help_text["max_age"])
-    parser.add_argument("--weights", type=Path, default=WEIGHTS, help=help_text["weights"])
+    parser.add_argument("--weights", type=Path, help=help_text["weights"])
+    parser.add_argument("--mmproj", type=Path, help=help_text["mmproj"])
+    parser.add_argument("--llama-server", type=Path, default=SERVER, help=help_text["llama_server"])
     parser.add_argument("--output", type=Path, help=help_text["output"])
     args = parser.parse_args()
     if not math.isfinite(args.max_age_hours) or args.max_age_hours <= 0:
         parser.error("--max-age-hours must be a finite positive number")
+    if not (args.demo or args.drone_demo or args.routes or args.drone_dir):
+        parser.error("Choose --demo, --routes, --drone-demo or --drone-dir")
+    if args.drone_demo and (args.drone_dir or args.drone_manifest):
+        parser.error("--drone-demo uses the bundled photos and route assignments")
+    if args.drone_manifest and not args.drone_dir:
+        parser.error("--drone-manifest requires --drone-dir")
+    if args.drone_demo:
+        args.drone_dir = AIR_DEMO
+        args.as_of = args.as_of or "2026-11-28T10:00:00Z"
     if args.demo:
         args.routes = DEMO_DATA / "route.json"
         args.as_of = args.as_of or "2026-11-23T14:14:04Z"
+    weights = (args.weights or (AIR_WEIGHTS if args.drone_dir else WEIGHTS)).resolve()
+    projector = args.mmproj or (PROJECTORS.get(weights) if args.drone_dir else None)
+    if args.drone_dir and projector is None:
+        parser.error("Specify --mmproj with custom vision model weights")
+    if projector and not args.drone_dir:
+        parser.error("--mmproj requires drone photos")
 
     try:
-        inputs = [args.routes, args.weights, *args.evidence, *args.sentinel]
+        inputs = [args.routes, weights, projector, args.llama_server, args.drone_manifest, *args.evidence, *args.sentinel]
         if args.demo:
             inputs.append(DEMO_DATA / "events.json")
-        if args.output and args.output.resolve() in {path.resolve() for path in inputs}:
-            raise ValueError("The report path cannot overwrite an input file")
         as_of = utc_time(args.as_of) if args.as_of else datetime.now(timezone.utc)
-        routes = load_routes(args.routes, args.route_id)
+        if args.drone_demo:
+            routes, manifest = drone_analysis.demo_inputs(args.lang)
+            if set(args.route_id) - routes.keys():
+                raise ValueError("The requested routes are absent from the aerial demo")
+            if args.route_id:
+                routes = {route_id: routes[route_id] for route_id in args.route_id}
+        else:
+            routes = load_routes(args.routes, args.route_id) if args.routes else {}
+            manifest = read_json(args.drone_manifest) if args.drone_manifest else {}
+        frames = []
+        simulated_frames = False
+        if args.drone_dir:
+            if not isinstance(manifest, dict):
+                raise ValueError("The drone manifest must be a JSON object")
+            frames = drone_analysis.load_frames(args.drone_dir, manifest)
+            validate_frame_metadata(frames)
+            inputs.extend(path for path, _ in frames)
+            simulated_frames = args.drone_dir.resolve() == AIR_DEMO.resolve() or manifest.get("simulation") is True
+        if args.output and args.output.resolve() in {path.resolve() for path in inputs if path is not None}:
+            raise ValueError("The report path cannot overwrite an input file")
         records = []
         if args.demo:
             demo_text = DEMO_TEXT[args.lang]
@@ -519,14 +629,21 @@ def main():
                     record["title"], record["description"] = demo_text[record["id"]]
         records.extend(item for path in args.evidence for item in load_observations(path))
         if args.sentinel:
+            if not routes:
+                raise ValueError("--sentinel requires route geometry")
             records.extend(load_satellite(args.sentinel, routes, args.lang))
-        evidence = active_evidence(records, as_of, timedelta(hours=args.max_age_hours), args.demo)
-        result = evaluate(routes, evidence, as_of, args.weights, args.demo, args.lang)
+        demo = args.demo or args.drone_demo
+        max_age = timedelta(hours=args.max_age_hours)
+        evidence = active_evidence(records, as_of, max_age, demo)
+        result = evaluate(routes, evidence, as_of, weights, demo, args.lang, frames=frames,
+                          simulated_frames=simulated_frames, projector=projector, server=args.llama_server,
+                          max_age=max_age)
         write_report(result, args.output)
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
         label = "Error" if english else "Помилка"
         parser.exit(2, f"{label}: {exc}\n")
-    return 1 if result["model_error"] or any(row["llm_error"] for row in result["routes"]) else 0
+    failed = result["model_error"] or any(row["llm_error"] for row in result["routes"])
+    return 1 if failed or any(row["error"] for row in result.get("drone_frames", [])) else 0
 
 
 if __name__ == "__main__":
