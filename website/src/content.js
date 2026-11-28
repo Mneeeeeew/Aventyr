@@ -207,6 +207,11 @@ export const messages = {
     hudGnssBlocked: 'Рух зупинено перед перешкодою',
     hudCvLabel: 'Найближчий орієнтир Berlin Package',
     hudHint: 'Натисніть на маршрут на карті або пересуньте повзунок, щоб перевірити будь-який сегмент.',
+    mapLegend: [
+      ['ai', 'Орієнтир Berlin Package (звірка камерою)'],
+      ['poi', 'Міський орієнтир на маршруті'],
+      ['hazard', 'Перекриття / підтоплення (HAZ)'],
+    ],
 
     visionTitle: 'Офлайн-розпізнавання орієнтирів на Android ARM64',
     visionLead: 'Зібраний і опублікований на GitHub модуль aventyr-landmark.aar приймає кадр камери (Bitmap) і повертає ідентифікатор орієнтира без жодного звернення до інтернету.',
@@ -415,6 +420,11 @@ export const messages = {
     hudGnssBlocked: 'Halted before hazard',
     hudCvLabel: 'Nearest Berlin Package landmark',
     hudHint: 'Click anywhere along the route or move the slider to inspect individual segments.',
+    mapLegend: [
+      ['ai', 'Berlin Package landmark (camera lock)'],
+      ['poi', 'City orientation landmark'],
+      ['hazard', 'Roadblock / flooding (HAZ)'],
+    ],
 
     visionTitle: 'On-device landmark recognition for Android ARM64',
     visionLead: 'Published on GitHub as aventyr-landmark.aar, the library accepts a camera Bitmap and returns a confirmed landmark ID with zero external network calls.',

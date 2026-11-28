@@ -1,6 +1,6 @@
 import data from './map-data.json'
 
-const { width, height, routes, gnssProgress = 0.678, hazards, landmarks } = data
+const { width, height, routes, gnssProgress = 0.682, hazards, landmarks, pois = [] } = data
 const startPt = routes[0][0]
 const endPt = routes[0].at(-1)
 const EW_RADIUS = 56
@@ -18,6 +18,8 @@ const palette = {
   ewFill: 'rgba(166, 94, 0, 0.11)',
   ewStroke: 'rgba(166, 94, 0, 0.72)',
   inactive: 'rgba(75, 88, 82, 0.56)',
+  poiStroke: '#4b5852',
+  poiInk: '#1b2621',
   ink: '#111614',
   white: '#ffffff',
   tagBorder: '#b7c4bd',
@@ -132,6 +134,199 @@ const floodHatch = new Path2D()
 for (let i = -64; i <= 42; i += 6.5) {
   floodHatch.moveTo(fx + i, fy - 34)
   floodHatch.lineTo(fx + i + 52, fy + 34)
+}
+
+function drawGlyph(ctx, icon, s, color) {
+  ctx.fillStyle = color
+  ctx.strokeStyle = color
+  ctx.lineWidth = Math.max(1.2, s * 0.16)
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+
+  if (icon === 'gate') {
+    // Brandenburg Gate: attic + quadriga crest + 4 columns + plinth
+    ctx.fillRect(-s * 0.78, -s * 0.42, s * 1.56, s * 0.24)
+    ctx.fillRect(-s * 0.32, -s * 0.72, s * 0.64, s * 0.26)
+    ctx.beginPath()
+    ctx.arc(0, -s * 0.78, s * 0.12, 0, Math.PI * 2)
+    ctx.fill()
+    for (const cx of [-0.6, -0.2, 0.2, 0.6]) {
+      ctx.fillRect(s * (cx - 0.09), -s * 0.14, s * 0.18, s * 0.76)
+    }
+    ctx.fillRect(-s * 0.84, s * 0.62, s * 1.68, s * 0.16)
+  } else if (icon === 'church') {
+    // St. Mary's Church: slender spire + cross + gable nave
+    ctx.beginPath()
+    ctx.moveTo(0, -s * 0.85)
+    ctx.lineTo(0, -s * 0.45)
+    ctx.moveTo(-s * 0.18, -s * 0.7)
+    ctx.lineTo(s * 0.18, -s * 0.7)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(0, -s * 0.48)
+    ctx.lineTo(s * 0.22, -s * 0.04)
+    ctx.lineTo(-s * 0.22, -s * 0.04)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillRect(-s * 0.56, s * 0.12, s * 1.12, s * 0.6)
+    ctx.beginPath()
+    ctx.moveTo(-s * 0.64, s * 0.14)
+    ctx.lineTo(0, -s * 0.16)
+    ctx.lineTo(s * 0.64, s * 0.14)
+    ctx.closePath()
+    ctx.fill()
+  } else if (icon === 'column') {
+    // Victory Column: stepped plinth + fluted column + winged statue crest
+    ctx.beginPath()
+    ctx.moveTo(-s * 0.34, -s * 0.58)
+    ctx.lineTo(0, -s * 0.82)
+    ctx.lineTo(s * 0.34, -s * 0.58)
+    ctx.lineTo(0, -s * 0.46)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillRect(-s * 0.14, -s * 0.48, s * 0.28, s * 0.84)
+    ctx.fillRect(-s * 0.44, s * 0.36, s * 0.88, s * 0.18)
+    ctx.fillRect(-s * 0.66, s * 0.54, s * 1.32, s * 0.22)
+  } else if (icon === 'tower') {
+    // Berlin TV Tower (Fernsehturm): needle + signature sphere + shaft
+    ctx.beginPath()
+    ctx.moveTo(0, -s * 0.88)
+    ctx.lineTo(0, s * 0.74)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(0, -s * 0.28, s * 0.3, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.moveTo(-s * 0.34, s * 0.74)
+    ctx.lineTo(0, s * 0.3)
+    ctx.lineTo(s * 0.34, s * 0.74)
+    ctx.stroke()
+  } else if (icon === 'dome') {
+    // Neue Synagoge: central ribbed dome + twin flanking turrets
+    ctx.beginPath()
+    ctx.arc(0, -s * 0.08, s * 0.42, Math.PI, 0)
+    ctx.fill()
+    ctx.fillRect(-s * 0.68, -s * 0.12, s * 0.2, s * 0.82)
+    ctx.fillRect(s * 0.48, -s * 0.12, s * 0.2, s * 0.82)
+    ctx.fillRect(-s * 0.72, s * 0.18, s * 1.44, s * 0.52)
+    ctx.beginPath()
+    ctx.arc(0, -s * 0.56, s * 0.09, 0, Math.PI * 2)
+    ctx.fill()
+  } else if (icon === 'parliament') {
+    // Reichstag: wide classical facade + signature glass cupola
+    ctx.beginPath()
+    ctx.arc(0, -s * 0.12, s * 0.38, Math.PI, 0)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(0, -s * 0.5)
+    ctx.lineTo(0, -s * 0.12)
+    ctx.stroke()
+    ctx.fillRect(-s * 0.76, -s * 0.12, s * 1.52, s * 0.18)
+    for (const cx of [-0.6, -0.2, 0.2, 0.6]) {
+      ctx.fillRect(s * (cx - 0.08), s * 0.08, s * 0.16, s * 0.52)
+    }
+    ctx.fillRect(-s * 0.82, s * 0.58, s * 1.64, s * 0.16)
+  } else if (icon === 'cathedral') {
+    // Berliner Dom: central dome + cross + flanking cupolas
+    ctx.beginPath()
+    ctx.moveTo(0, -s * 0.82)
+    ctx.lineTo(0, -s * 0.52)
+    ctx.moveTo(-s * 0.15, -s * 0.7)
+    ctx.lineTo(s * 0.15, -s * 0.7)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(0, -s * 0.1, s * 0.42, Math.PI, 0)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(-s * 0.54, s * 0.08, s * 0.18, Math.PI, 0)
+    ctx.arc(s * 0.54, s * 0.08, s * 0.18, Math.PI, 0)
+    ctx.fill()
+    ctx.fillRect(-s * 0.74, s * 0.08, s * 1.48, s * 0.62)
+  } else if (icon === 'towers') {
+    // Potsdamer Platz: high-rise landmark trio
+    ctx.fillRect(-s * 0.68, -s * 0.12, s * 0.36, s * 0.84)
+    ctx.fillRect(-s * 0.2, -s * 0.64, s * 0.42, s * 1.36)
+    ctx.fillRect(s * 0.32, -s * 0.32, s * 0.36, s * 1.04)
+  } else if (icon === 'bridge-blocked') {
+    // Blocked bridge arch with warning bar
+    ctx.beginPath()
+    ctx.moveTo(-s * 0.72, -s * 0.22)
+    ctx.lineTo(s * 0.72, -s * 0.22)
+    ctx.moveTo(-s * 0.62, s * 0.45)
+    ctx.quadraticCurveTo(0, -s * 0.28, s * 0.62, s * 0.45)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(-s * 0.52, -s * 0.62)
+    ctx.lineTo(s * 0.52, s * 0.58)
+    ctx.lineWidth = Math.max(1.8, s * 0.22)
+    ctx.stroke()
+  } else if (icon === 'flood-waves') {
+    // Two clean water wave lines
+    ctx.lineWidth = Math.max(1.5, s * 0.2)
+    for (const wy of [-s * 0.2, s * 0.26]) {
+      ctx.beginPath()
+      ctx.moveTo(-s * 0.68, wy)
+      ctx.quadraticCurveTo(-s * 0.34, wy - s * 0.28, 0, wy)
+      ctx.quadraticCurveTo(s * 0.34, wy + s * 0.28, s * 0.68, wy)
+      ctx.stroke()
+    }
+  }
+}
+
+function drawIconBadge(ctx, x, y, r, icon, { fill, fg, border, locked = false, lockColor = palette.ok }) {
+  ctx.save()
+  ctx.translate(x, y)
+
+  // Camera viewfinder lock brackets for active Berlin Package AI landmark
+  if (locked) {
+    const b = r + 5.5
+    const arm = 5.5
+    ctx.strokeStyle = lockColor
+    ctx.lineWidth = 2
+    ctx.lineCap = 'round'
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      ctx.beginPath()
+      ctx.moveTo(sx * b, sy * (b - arm))
+      ctx.lineTo(sx * b, sy * b)
+      ctx.lineTo(sx * (b - arm), sy * b)
+      ctx.stroke()
+    }
+  }
+
+  // Crisp white halo so every icon separates cleanly from street lines
+  ctx.beginPath()
+  ctx.arc(0, 0, r + 1.8, 0, Math.PI * 2)
+  ctx.fillStyle = palette.white
+  ctx.fill()
+
+  ctx.beginPath()
+  ctx.arc(0, 0, r, 0, Math.PI * 2)
+  ctx.fillStyle = fill
+  ctx.fill()
+  if (border) {
+    ctx.strokeStyle = border
+    ctx.lineWidth = 1.7
+    ctx.stroke()
+  }
+
+  drawGlyph(ctx, icon, r * 0.64, fg)
+  ctx.restore()
+}
+
+function drawPoiCaption(ctx, x, y, text, scale, dx = 0, dy = 17) {
+  ctx.save()
+  ctx.font = `600 ${Math.round(10.5 * scale)}px "IBM Plex Sans Variable", "Segoe UI", sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  const tx = Math.max(46, Math.min(width - 46, x + dx))
+  const ty = Math.max(12, Math.min(height - 12, y + dy * scale))
+  ctx.lineWidth = 3.2
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)'
+  ctx.lineJoin = 'round'
+  ctx.strokeText(text, tx, ty)
+  ctx.fillStyle = palette.poiInk
+  ctx.fillText(text, tx, ty)
+  ctx.restore()
 }
 
 function drawTag(ctx, [x, y], text, dotColor, scale, alignRight = false, yOffset = -20) {
@@ -314,7 +509,6 @@ export function createRouteMap(
       const activeCol = selected === 1 ? palette.danger : palette.warn
       const cutCol = selected === 1 ? palette.dangerCut : palette.warnCut
 
-      // Unreachable segment past the hazard (dashed)
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)'
       ctx.lineWidth = 5.4
       ctx.setLineDash([6, 6])
@@ -324,7 +518,6 @@ export function createRouteMap(
       ctx.stroke(split.cut)
       ctx.setLineDash([])
 
-      // Drivable approach up to the hazard (solid)
       ctx.strokeStyle = palette.white
       ctx.lineWidth = 7.4
       ctx.stroke(split.approach)
@@ -333,58 +526,70 @@ export function createRouteMap(
       ctx.stroke(split.approach)
     }
 
-    // 5. Hazard markers (Liebknechtbruecke HAZ001 & Breite Strasse Flood HAZ002)
-    const [bx, by] = hazards.bridge
-    for (const [[hx, hy], col] of [[[bx, by], palette.danger], [[fx, fy], palette.flood]]) {
-      ctx.beginPath()
-      ctx.arc(hx, hy, 7.5, 0, Math.PI * 2)
-      ctx.fillStyle = palette.white
-      ctx.fill()
-      ctx.strokeStyle = col
-      ctx.lineWidth = 2.2
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.moveTo(hx - 2.7, hy - 2.7); ctx.lineTo(hx + 2.7, hy + 2.7)
-      ctx.moveTo(hx + 2.7, hy - 2.7); ctx.lineTo(hx - 2.7, hy + 2.7)
-      ctx.lineWidth = 1.7
-      ctx.stroke()
+    // 5. Auxiliary Berlin visual orientation objects (skyline & corridor buildings)
+    const poiOffsets = {
+      FERNSEHTURM: [0, 17],
+      NEUE_SYNAGOGE: [0, -17],
+      REICHSTAG: [0, -17],
+      BERLINER_DOM: [-8, -17],
+      POTSDAMER_PLATZ: [0, 17],
+    }
+    for (const poi of pois) {
+      drawIconBadge(ctx, poi.p[0], poi.p[1], 10, poi.icon, {
+        fill: palette.white,
+        fg: palette.poiInk,
+        border: palette.poiStroke,
+      })
+      const [dx, dy] = poiOffsets[poi.id] || [0, 17]
+      drawPoiCaption(ctx, poi.p[0], poi.p[1], locale === 'en' ? poi.en : poi.uk, uiScale, dx, dy)
     }
 
-    // 6. Validated Berlin Package Landmarks
+    // 6. Hazard icon markers (Blocked Liebknechtbruecke HAZ001 & Flooded Breite Strasse HAZ002)
+    const [bx, by] = hazards.bridge
+    drawIconBadge(ctx, bx, by, 10.5, 'bridge-blocked', {
+      fill: palette.white,
+      fg: palette.danger,
+      border: palette.danger,
+    })
+    drawIconBadge(ctx, fx, fy, 10.5, 'flood-waves', {
+      fill: palette.white,
+      fg: palette.flood,
+      border: palette.flood,
+    })
+
+    // 7. Start dot on Karl-Liebknecht-Str.
+    ctx.beginPath()
+    ctx.arc(startPt[0], startPt[1], 5.5, 0, Math.PI * 2)
+    ctx.fillStyle = palette.white
+    ctx.fill()
+    ctx.strokeStyle = palette.ink
+    ctx.lineWidth = 2.4
+    ctx.stroke()
+
+    // 8. Validated Berlin Package AI Landmarks (architectural icon badges + camera lock sightline)
     for (const lm of landmarks) {
       const isTarget = selected === 0 && state.landmarkLocked && lm.id === state.nearest.id
-      ctx.beginPath()
-      ctx.arc(lm.p[0], lm.p[1], isTarget ? 5.2 : 4, 0, Math.PI * 2)
-      ctx.fillStyle = isTarget ? palette.ok : lm.degraded ? palette.warn : palette.ink
-      ctx.fill()
-      ctx.strokeStyle = palette.white
-      ctx.lineWidth = 1.8
-      ctx.stroke()
+      const badgeColor = lm.degraded && isTarget ? palette.warn : palette.ok
       if (isTarget) {
         ctx.save()
         ctx.setLineDash([3, 3])
         ctx.strokeStyle = state.inEwZone ? palette.warn : palette.ok
-        ctx.lineWidth = 1.5
+        ctx.lineWidth = 1.8
         ctx.beginPath()
         ctx.moveTo(state.pos.x, state.pos.y)
         ctx.lineTo(lm.p[0], lm.p[1])
         ctx.stroke()
         ctx.restore()
       }
+      drawIconBadge(ctx, lm.p[0], lm.p[1], 12.5, lm.icon || 'gate', {
+        fill: badgeColor,
+        fg: palette.white,
+        locked: isTarget,
+        lockColor: state.inEwZone ? palette.warn : palette.ok,
+      })
     }
 
-    // 7. Start (Marienkirche) & Destination (Siegessaeule)
-    for (const [pt, col] of [[startPt, palette.ink], [endPt, palette.ok]]) {
-      ctx.beginPath()
-      ctx.arc(pt[0], pt[1], 7, 0, Math.PI * 2)
-      ctx.fillStyle = palette.white
-      ctx.fill()
-      ctx.strokeStyle = col
-      ctx.lineWidth = 2.6
-      ctx.stroke()
-    }
-
-    // 8. Crew vehicle indicator
+    // 9. Crew vehicle indicator
     const { x: vx, y: vy, angle } = state.pos
     if (state.inEwZone) {
       ctx.beginPath()
@@ -415,16 +620,16 @@ export function createRouteMap(
     ctx.fill()
     ctx.restore()
 
-    // 9. Crisp Central Berlin cartographic labels (positioned to avoid overlaps)
+    // 10. Crisp Central Berlin cartographic pill labels (zero overlap with icons!)
     const labels = locale === 'en'
       ? ['Start · Marienkirche', 'Siegessäule', 'Bridge blocked · HAZ001', 'Flood · HAZ002', 'B03 · Brandenburger Tor']
       : ['Старт · Marienkirche', 'Siegessäule', 'Перекриття · HAZ001', 'Підтоплення · HAZ002', 'B03 · Brandenburger Tor']
 
-    drawTag(ctx, startPt, labels[0], palette.ink, uiScale, true, -28)
-    drawTag(ctx, endPt, labels[1], palette.ok, uiScale, true, 26)
-    drawTag(ctx, hazards.bridge, labels[2], palette.danger, uiScale, false, 14)
-    drawTag(ctx, hazards.flood, labels[3], palette.flood, uiScale, false, 24)
-    drawTag(ctx, hazards.gnss, labels[4], palette.warn, uiScale, false, -34)
+    drawTag(ctx, startPt, labels[0], palette.ink, uiScale, true, -32)
+    drawTag(ctx, endPt, labels[1], palette.ok, uiScale, true, 28)
+    drawTag(ctx, hazards.bridge, labels[2], palette.danger, uiScale, false, 24)
+    drawTag(ctx, hazards.flood, labels[3], palette.flood, uiScale, false, 28)
+    drawTag(ctx, hazards.gnss, labels[4], palette.warn, uiScale, false, 50)
   }
 
   function loop(now) {

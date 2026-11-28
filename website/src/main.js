@@ -108,8 +108,13 @@ function render() {
 
             <div class="instrument-body">
               <div class="map-frame">
-                <canvas class="route-canvas" role="img" aria-label="${m.mapAlt}">${m.mapAlt}</canvas>
-                <span class="osm-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Esri</span>
+                <div class="map-canvas-wrap">
+                  <canvas class="route-canvas" role="img" aria-label="${m.mapAlt}">${m.mapAlt}</canvas>
+                  <span class="osm-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Esri</span>
+                </div>
+                <ul class="map-legend" role="list" aria-label="${m.mapAlt}">
+                  ${m.mapLegend.map(([kind, label]) => `<li><span class="legend-badge" data-kind="${kind}" aria-hidden="true"></span><span>${label}</span></li>`).join('')}
+                </ul>
               </div>
 
               <aside class="telemetry-rail" aria-label="${m.hudTitle}">

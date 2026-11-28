@@ -125,6 +125,7 @@ print(f"R1 clearance: bridge={min_d_bridge:.1f}px, flood={min_d_flood:.1f}px")
 landmarks = [
     {
         "id": "MARIENKIRCHE",
+        "icon": "church",
         "uk": "Церква Святої Марії (Marienkirche)",
         "en": "St. Mary’s Church (Marienkirche)",
         "p": project(13.4063, 52.5207),
@@ -134,6 +135,7 @@ landmarks = [
     },
     {
         "id": "BRANDENBURG_GATE",
+        "icon": "gate",
         "uk": "Бранденбурзькі ворота (Brandenburger Tor)",
         "en": "Brandenburg Gate (Brandenburger Tor)",
         "p": project(13.3777, 52.5163),
@@ -143,6 +145,7 @@ landmarks = [
     },
     {
         "id": "VICTORY_COLUMN",
+        "icon": "column",
         "uk": "Колонна Перемоги (Siegessäule)",
         "en": "Victory Column (Siegessäule)",
         "p": project(13.3501, 52.5145),
@@ -150,6 +153,15 @@ landmarks = [
         "conf": 0.776,
         "degraded": False,
     },
+]
+
+# Auxiliary Berlin visual orientation objects along the corridors
+pois = [
+    {"id": "FERNSEHTURM", "icon": "tower", "uk": "Телевежа", "en": "TV Tower", "p": project(13.4094, 52.5208)},
+    {"id": "NEUE_SYNAGOGE", "icon": "dome", "uk": "Neue Synagoge", "en": "Neue Synagoge", "p": project(13.3944, 52.5247)},
+    {"id": "REICHSTAG", "icon": "parliament", "uk": "Рейхстаг", "en": "Reichstag", "p": project(13.3761, 52.5186)},
+    {"id": "BERLINER_DOM", "icon": "cathedral", "uk": "Berliner Dom", "en": "Berlin Cathedral", "p": project(13.4008, 52.5191)},
+    {"id": "POTSDAMER_PLATZ", "icon": "towers", "uk": "Potsdamer Platz", "en": "Potsdamer Platz", "p": project(13.3764, 52.5096)},
 ]
 
 cum = [0.0]
@@ -167,6 +179,7 @@ map_data = {
     "gnssProgress": gnss_progress,
     "hazards": hazards,
     "landmarks": landmarks,
+    "pois": pois,
 }
 
 out = site / "src" / "map-data.json"
