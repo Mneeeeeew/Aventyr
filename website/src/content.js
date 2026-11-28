@@ -106,12 +106,7 @@ export const berlinDispatches = [
   },
 ]
 
-export const verdictCliSnippet = `python route_verdict.py \\
-  --routes routes.geojson \\
-  --sentinel flood.geojson \\
-  --evidence berlin-news.json \\
-  --max-age-hours 24 \\
-  --output verdict.json`
+export const verdictCliSnippet = 'python route_verdict.py --berlin-news-demo --output verdict.json'
 
 export const maneuvers = {
   uk: [
@@ -229,7 +224,7 @@ export const messages = {
       {
         tab: 'route_verdict.py',
         title: 'Локальна оцінка альтернатив перед виїздом',
-        body: 'Модуль приймає маршрути у JSON або GeoJSON, полігони небезпеки WGS84 (перетин перевіряється через Shapely) і масиви спостережень news/official/sensor. Записи без valid_until_utc діють 24 години, а статуси avoid і clear потребують підтвердження з kind=official і verified=true.',
+        body: 'Модуль приймає маршрути у JSON або GeoJSON, полігони небезпеки WGS84 і спостереження з кількох джерел. Режим --berlin-news-demo завантажує умовну стрічку й додає висновок для застосунку до JSON-звіту.',
         code: true,
         status: 'Працює локально на Python + llama-server (Qwen3.5-0.8B GGUF). Код у репозиторії Mneeeeeew/Aventyr.',
       },
@@ -256,16 +251,16 @@ export const messages = {
     ],
 
     dispatchesTitle: 'Стрічка відкритих джерел (імітація новин для ШІ)',
-    dispatchesLead: 'Умовна новинна стрічка Берліна, з якої модуль route_verdict.py зчитує відкриті повідомлення про підтоплення на Breite Straße (DIHK) та руйнування Liebknechtbrücke. Статус avoid стає підтвердженим лише після запису з kind=official і verified=true.',
+    dispatchesLead: 'Qwen аналізує умовні повідомлення про підтоплення на Breite Straße (DIHK) та пошкодження Liebknechtbrücke. Усі повідомлення, зокрема зведення міських служб, є частиною симуляції.',
     dispatchesFilterLabel: 'Фільтр джерел',
     dispatchesFilters: [
       ['all', 'Усі записи (5)'],
-      ['official', 'Офіційні (verified)'],
+      ['official', 'Зведення служб'],
       ['news', 'Новини та трафік'],
     ],
     dispatchesJsonLink: 'Відкрити JSON-стрічку для route_verdict.py',
-    dispatchesKindOfficial: 'official · verified',
-    dispatchesKindNews: 'news · unverified',
+    dispatchesKindOfficial: 'Умовне зведення',
+    dispatchesKindNews: 'Умовна новина',
 
     airTitle: 'Aventyr AIR: аероогляд проблемних ділянок',
     airLead: 'Коли супутниковий знімок застарів, локальний обліт дроном дає диспетчеру актуальну картину перекритого мосту, затопленого колектора або вільного об’їзду. Нижче — кадри із серії симуляції Aventyr AIR.',
@@ -437,7 +432,7 @@ export const messages = {
       {
         tab: 'route_verdict.py',
         title: 'Pre-departure route scoring without cloud dependency',
-        body: 'Reads JSON or GeoJSON route alternatives, WGS84 hazard polygons (checked via Shapely), and news/official/sensor evidence. Records expire after 24 hours by default; hard avoid and clear verdicts require kind=official and verified=true.',
+        body: 'Reads JSON or GeoJSON route alternatives, WGS84 hazard polygons, and observations from multiple sources. The --berlin-news-demo option loads the simulated feed and adds an app-ready conclusion to the JSON report.',
         code: true,
         status: 'Working Python + llama-server module (Qwen3.5-0.8B GGUF), published in Mneeeeeew/Aventyr.',
       },
@@ -464,16 +459,16 @@ export const messages = {
     ],
 
     dispatchesTitle: 'Open-source incident feed (simulated news for AI)',
-    dispatchesLead: 'Simulated Berlin traffic and emergency wire that feeds route_verdict.py with open-source reports on Breite Straße (DIHK) flooding and Liebknechtbrücke damage. Hard avoid verdicts activate only once an entry carries kind=official and verified=true.',
+    dispatchesLead: 'Qwen analyzes sample reports on Breite Straße (DIHK) flooding and damage to Liebknechtbrücke. Every dispatch, including the municipal update, is part of the simulation.',
     dispatchesFilterLabel: 'Filter feed sources',
     dispatchesFilters: [
       ['all', 'All dispatches (5)'],
-      ['official', 'Official (verified)'],
+      ['official', 'Municipal updates'],
       ['news', 'News & traffic'],
     ],
     dispatchesJsonLink: 'Open raw JSON feed for route_verdict.py',
-    dispatchesKindOfficial: 'official · verified',
-    dispatchesKindNews: 'news · unverified',
+    dispatchesKindOfficial: 'Simulated update',
+    dispatchesKindNews: 'Simulated news',
 
     airTitle: 'Aventyr AIR: aerial inspection of blocked corridors',
     airLead: 'When satellite passes lag behind fast-moving incidents, an on-demand UAV pass gives dispatch an immediate visual check of damaged bridges or clear parallel streets. Below are four frames from the Aventyr AIR simulation set.',
