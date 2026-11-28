@@ -37,6 +37,12 @@ python route_verdict.py --lang en --routes routes.json --evidence observations.j
 
 Supply routes in JSON or GeoJSON and observations in JSON. The command's help describes the input formats. Install `Shapely` and pass `--sentinel` to check intersections with GeoJSON hazard polygons. The report returns `avoid`, `caution`, `clear`, or `review` for each route. [Implementation and input formats](route_verdict.py)
 
+The report includes a short `conclusion` for the screen and a `conclusion` for each route. Route conclusions use the observations cited by the assessment. Generate the JSON with the CLI, read it off the UI thread, and bind it to the Android view on the main thread. Omit `routeId` to display the overall conclusion. [Kotlin adapter](landmark-recognizer/RouteConclusionView.kt)
+
+```kotlin
+RouteConclusionView.bind(conclusionTextView, reportJson, routeId = selectedRouteId)
+```
+
 ### Validation
 
 On a laptop CPU, the recognizer matched **6 of 6** Berlin frames containing a landmark and rejected **3 of 4** frames without one. It incorrectly identified Brandenburg Gate in one frame. Median processing time was **1.34 s** per frame. A Galaxy M34 benchmark is pending. [Per-frame results](berlin/validation/desktop-results.tsv)
@@ -75,6 +81,12 @@ python route_verdict.py --lang uk --routes routes.json --evidence observations.j
 ```
 
 Передайте маршрути у форматі JSON або GeoJSON і спостереження у форматі JSON. Формати вхідних даних описано в довідці команди. Для перевірки перетинів із полігонами небезпеки в GeoJSON установіть `Shapely` і додайте параметр `--sentinel`. Звіт повертає `avoid`, `caution`, `clear` або `review` для кожного маршруту. [Реалізація та формати вхідних даних](route_verdict.py)
+
+У звіті є короткий `conclusion` для екрана та окремий `conclusion` для кожного маршруту. Висновки щодо маршрутів ґрунтуються на спостереженнях, на які спирається оцінка. Згенеруйте JSON консольною командою, прочитайте його у фоновому потоці та передайте до Android-компонента в головному потоці. Для загального висновку опустіть `routeId`. [Адаптер Kotlin](landmark-recognizer/RouteConclusionView.kt)
+
+```kotlin
+RouteConclusionView.bind(conclusionTextView, reportJson, routeId = selectedRouteId)
+```
 
 ### Результати перевірки
 
