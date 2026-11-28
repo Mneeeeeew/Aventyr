@@ -10,7 +10,7 @@ let activeRoute = 0
 let activeVerdictTab = 0
 let activeDispatchFilter = 'all'
 let activeAirFrame = 1 // Default to Frame 05 (emergency bridge blockage)
-let lastProgress = 0.65
+let lastProgress = 0.682
 let mapController = null
 
 const subtitlesUrl = URL.createObjectURL(new Blob([ukrainianSubtitles], { type: 'text/vtt' }))
@@ -109,7 +109,7 @@ function render() {
             <div class="instrument-body">
               <div class="map-frame">
                 <canvas class="route-canvas" role="img" aria-label="${m.mapAlt}">${m.mapAlt}</canvas>
-                <span class="osm-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+                <span class="osm-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Esri</span>
               </div>
 
               <aside class="telemetry-rail" aria-label="${m.hudTitle}">
@@ -464,6 +464,7 @@ function render() {
 
   mapController = createRouteMap(app.querySelector('.route-canvas'), {
     locale,
+    mapImageUrl: media('berlin-map.jpg'),
     initialRoute: activeRoute,
     initialProgress: lastProgress,
     onTelemetry(state) {
@@ -473,8 +474,15 @@ function render() {
       }
       simBtn.textContent = state.playing ? m.simPause : m.simPlay
 
-      const stepList = maneuvers[locale]
-      const step = stepList.find((s) => state.progress <= s.until) || stepList.at(-1)
+      const loc = maneuvers[locale]
+      let step
+      if (state.selected === 0) {
+        step = state.inEwZone
+          ? loc.b03
+          : loc.r1.find((s) => state.progress <= s.until) || loc.r1.at(-1)
+      } else {
+        step = loc.approach[state.selected]
+      }
 
       app.querySelector('[data-hud-seg]').textContent = state.selected === 0 ? step.seg : m.routes[state.selected].code
       app.querySelector('[data-hud-turn]').textContent = state.blocked ? m.routes[state.selected].status : step.turn
@@ -484,7 +492,9 @@ function render() {
 
       const gnssRow = app.querySelector('[data-gnss-row]')
       gnssRow.dataset.tone = state.inEwZone ? 'warn' : state.blocked ? 'danger' : 'ok'
-      app.querySelector('[data-gnss-acc]').textContent = `±${state.gnssAcc} ${locale === 'en' ? 'm' : 'м'}`
+      app.querySelector('[data-gnss-acc]').textContent = state.blocked
+        ? '—'
+        : `±${state.gnssAcc} ${locale === 'en' ? 'm' : 'м'}`
       app.querySelector('[data-gnss-state]').textContent = state.blocked
         ? m.hudGnssBlocked
         : state.inEwZone

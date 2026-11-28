@@ -106,23 +106,40 @@ export const berlinDispatches = [
   },
 ]
 
-export const verdictCliSnippet = 'python route_verdict.py --berlin-news-demo --output verdict.json'
+export const verdictCliSnippet = `python route_verdict.py \\
+  --routes routes.geojson \\
+  --sentinel flood.geojson \\
+  --evidence berlin-news.json \\
+  --max-age-hours 24 \\
+  --output verdict.json`
 
 export const maneuvers = {
-  uk: [
-    { until: 0.20, seg: 'B01', street: 'Karl-Liebknecht-Str. → Spandauer Str.', dist: '650 м', turn: 'Виїзд на північ в обхід Liebknechtbrücke' },
-    { until: 0.52, seg: 'B02', street: 'Monbijoubrücke → Friedrichstraße', dist: '1.3 км', turn: 'Перетин Шпрее та поворот на Dorotheenstraße' },
-    { until: 0.74, seg: 'B03', street: 'Ebertstraße · Brandenburger Tor', dist: '950 м', turn: 'Деградація GNSS, звірка за BRANDENBURG_GATE' },
-    { until: 0.91, seg: 'B04', street: 'Straße des 17. Juni (Тіргартен)', dist: '1.5 км', turn: 'Прямо вільним коридором (Aventyr AIR 10/10)' },
-    { until: 1.01, seg: 'B05', street: 'Großer Stern · Siegessäule', dist: '400 м', turn: 'Прибуття до об’єкта біля VICTORY_COLUMN' },
-  ],
-  en: [
-    { until: 0.20, seg: 'B01', street: 'Karl-Liebknecht-Str. → Spandauer Str.', dist: '650 m', turn: 'Head north to bypass Liebknechtbrücke' },
-    { until: 0.52, seg: 'B02', street: 'Monbijoubrücke → Friedrichstraße', dist: '1.3 km', turn: 'Cross the Spree and turn onto Dorotheenstraße' },
-    { until: 0.74, seg: 'B03', street: 'Ebertstraße · Brandenburger Tor', dist: '950 m', turn: 'GNSS degraded, locking on BRANDENBURG_GATE' },
-    { until: 0.91, seg: 'B04', street: 'Straße des 17. Juni (Tiergarten)', dist: '1.5 km', turn: 'Continue on clear bypass (Aventyr AIR 10/10)' },
-    { until: 1.01, seg: 'B05', street: 'Großer Stern · Siegessäule', dist: '400 m', turn: 'Arrive at site by VICTORY_COLUMN' },
-  ],
+  uk: {
+    b03: { seg: 'B03', street: 'Ebertstraße · Brandenburger Tor', dist: '950 м', turn: 'Деградація GNSS — звірка камерою за BRANDENBURG_GATE' },
+    r1: [
+      { until: 0.25, seg: 'B01', street: 'Spandauer Str. → Oranienburger Str.', dist: '1.6 км', turn: 'Виїзд на північ в обхід Liebknechtbrücke' },
+      { until: 0.61, seg: 'B02', street: 'Oranienburger Str. → Reinhardtstraße', dist: '2.3 км', turn: 'Перетин Шпрее по Kronprinzenbrücke до центру' },
+      { until: 0.90, seg: 'B04', street: 'Straße des 17. Juni (Тіргартен)', dist: '1.9 км', turn: 'Прямо вільним коридором (Aventyr AIR 10/10)' },
+      { until: 1.01, seg: 'B05', street: 'Großer Stern · Siegessäule', dist: '600 м', turn: 'Прибуття до об’єкта біля VICTORY_COLUMN' },
+    ],
+    approach: {
+      1: { seg: 'R2', street: 'Karl-Liebknecht-Str. → Liebknechtbrücke', dist: '450 м', turn: 'Під’їзд до мосту (попереду HAZ001)' },
+      2: { seg: 'R3', street: 'Spandauer Str. → Breite Straße (DIHK)', dist: '720 м', turn: 'Під’їзд до DIHK (попереду повінь HAZ002)' },
+    },
+  },
+  en: {
+    b03: { seg: 'B03', street: 'Ebertstraße · Brandenburger Tor', dist: '950 m', turn: 'GNSS degraded — camera lock on BRANDENBURG_GATE' },
+    r1: [
+      { until: 0.25, seg: 'B01', street: 'Spandauer Str. → Oranienburger Str.', dist: '1.6 km', turn: 'Head north to bypass Liebknechtbrücke' },
+      { until: 0.61, seg: 'B02', street: 'Oranienburger Str. → Reinhardtstraße', dist: '2.3 km', turn: 'Cross the Spree via Kronprinzenbrücke' },
+      { until: 0.90, seg: 'B04', street: 'Straße des 17. Juni (Tiergarten)', dist: '1.9 km', turn: 'Continue on clear bypass (Aventyr AIR 10/10)' },
+      { until: 1.01, seg: 'B05', street: 'Großer Stern · Siegessäule', dist: '600 m', turn: 'Arrive at site by VICTORY_COLUMN' },
+    ],
+    approach: {
+      1: { seg: 'R2', street: 'Karl-Liebknecht-Str. → Liebknechtbrücke', dist: '450 m', turn: 'Approaching bridge closure (HAZ001 ahead)' },
+      2: { seg: 'R3', street: 'Spandauer Str. → Breite Straße (DIHK)', dist: '720 m', turn: 'Approaching DIHK flood zone (HAZ002 ahead)' },
+    },
+  },
 }
 
 export const messages = {
@@ -156,16 +173,16 @@ export const messages = {
     ],
 
     scenarioTitle: 'Сценарій виїзду в центрі Берліна',
-    scenarioLead: 'Реальний дорожній граф Берліна довжиною 4.8 км від Церкви Святої Марії (Marienkirche) до Колонни Перемоги (Siegessäule). Перемикайте три маршрути або рухайте повзунок, щоб перевірити перехід на камеру біля Бранденбурзьких воріт (сегмент B03).',
-    mapAlt: 'Карта центру Берліна з річкою Шпрее, маршрутами R1, R2, R3, перекриттям мосту біля Берлінського собору, підтопленням на Mühlendamm та зоною деградації GNSS біля Бранденбурзьких воріт',
+    scenarioLead: 'Реальний дорожній граф Берліна довжиною 6.5 км від Церкви Святої Марії (Marienkirche) до Колонни Перемоги (Siegessäule). Перемикайте три маршрути або рухайте повзунок, щоб перевірити перехід на камеру біля Бранденбурзьких воріт (сегмент B03).',
+    mapAlt: 'Карта центру Берліна з річкою Шпрее, маршрутами R1, R2, R3, перекриттям мосту Liebknechtbrücke біля Берлінського собору, підтопленням на Breite Straße (DIHK) та зоною деградації GNSS біля Бранденбурзьких воріт',
     routeGroupLabel: 'Вибір маршруту',
     routes: [
       {
         code: 'R1',
-        name: 'Об’їзд R1 (4.8 км)',
+        name: 'Об’їзд R1 (6.5 км)',
         status: 'Підтверджено диспетчером',
         tone: 'ok',
-        summary: 'Вільний коридор через Monbijoubrücke, Brandenburger Tor і Straße des 17. Juni. Каталог Berlin Package (DINOv2 + Qwen3.5) працює офлайн на пристрої.',
+        summary: 'Вільний коридор через Oranienburger Str., Kronprinzenbrücke, Brandenburger Tor і Straße des 17. Juni. Каталог Berlin Package (DINOv2 + Qwen3.5) працює офлайн на пристрої.',
       },
       {
         code: 'R2',
@@ -190,8 +207,8 @@ export const messages = {
     hudNetworkVal: 'Офлайн-пакет Berlin, 0 КБ/с',
     hudManeuverLabel: 'Поточна ділянка',
     hudGnssLabel: 'Супутникове поле Galileo',
-    hudGnssNormal: 'Надійний фікс (±5 м)',
-    hudGnssDegraded: 'Деградація на B03 (±70 м)',
+    hudGnssNormal: 'Надійний фікс',
+    hudGnssDegraded: 'Деградація на B03 · камера активна',
     hudGnssBlocked: 'Рух зупинено перед перешкодою',
     hudCvLabel: 'Найближчий орієнтир Berlin Package',
     hudHint: 'Натисніть на маршрут на карті або пересуньте повзунок, щоб перевірити будь-який сегмент.',
@@ -224,7 +241,7 @@ export const messages = {
       {
         tab: 'route_verdict.py',
         title: 'Локальна оцінка альтернатив перед виїздом',
-        body: 'Модуль приймає маршрути у JSON або GeoJSON, полігони небезпеки WGS84 і спостереження з кількох джерел. Режим --berlin-news-demo завантажує умовну стрічку й додає висновок для застосунку до JSON-звіту.',
+        body: 'Модуль приймає маршрути у JSON або GeoJSON, полігони небезпеки WGS84 (перетин перевіряється через Shapely) і масиви спостережень news/official/sensor. Записи без valid_until_utc діють 24 години, а статуси avoid і clear потребують підтвердження з kind=official і verified=true.',
         code: true,
         status: 'Працює локально на Python + llama-server (Qwen3.5-0.8B GGUF). Код у репозиторії Mneeeeeew/Aventyr.',
       },
@@ -251,16 +268,16 @@ export const messages = {
     ],
 
     dispatchesTitle: 'Стрічка відкритих джерел (імітація новин для ШІ)',
-    dispatchesLead: 'Qwen аналізує умовні повідомлення про підтоплення на Breite Straße (DIHK) та пошкодження Liebknechtbrücke. Усі повідомлення, зокрема зведення міських служб, є частиною симуляції.',
+    dispatchesLead: 'Умовна новинна стрічка Берліна, з якої модуль route_verdict.py зчитує відкриті повідомлення про підтоплення на Breite Straße (DIHK) та руйнування Liebknechtbrücke. Статус avoid стає підтвердженим лише після запису з kind=official і verified=true.',
     dispatchesFilterLabel: 'Фільтр джерел',
     dispatchesFilters: [
       ['all', 'Усі записи (5)'],
-      ['official', 'Зведення служб'],
+      ['official', 'Офіційні (verified)'],
       ['news', 'Новини та трафік'],
     ],
     dispatchesJsonLink: 'Відкрити JSON-стрічку для route_verdict.py',
-    dispatchesKindOfficial: 'Умовне зведення',
-    dispatchesKindNews: 'Умовна новина',
+    dispatchesKindOfficial: 'official · verified',
+    dispatchesKindNews: 'news · unverified',
 
     airTitle: 'Aventyr AIR: аероогляд проблемних ділянок',
     airLead: 'Коли супутниковий знімок застарів, локальний обліт дроном дає диспетчеру актуальну картину перекритого мосту, затопленого колектора або вільного об’їзду. Нижче — кадри із серії симуляції Aventyr AIR.',
@@ -364,16 +381,16 @@ export const messages = {
     ],
 
     scenarioTitle: 'Central Berlin field corridor scenario',
-    scenarioLead: 'A real 4.8 km Berlin street graph from St. Mary’s Church (Marienkirche) to Victory Column (Siegessäule). Switch between three corridors or move the slider to inspect visual landmark handover by Brandenburg Gate (segment B03).',
-    mapAlt: 'Central Berlin street map with the Spree river, routes R1, R2, R3, emergency bridge blockage near Berlin Cathedral, Mühlendamm flooding, and GNSS degradation by Brandenburg Gate',
+    scenarioLead: 'A real 6.5 km Berlin street graph from St. Mary’s Church (Marienkirche) to Victory Column (Siegessäule). Switch between three corridors or move the slider to inspect visual landmark handover by Brandenburg Gate (segment B03).',
+    mapAlt: 'Central Berlin street map with the Spree river, routes R1, R2, R3, emergency bridge blockage on Liebknechtbrücke near Berlin Cathedral, Breite Straße (DIHK) flooding, and GNSS degradation by Brandenburg Gate',
     routeGroupLabel: 'Route selection',
     routes: [
       {
         code: 'R1',
-        name: 'Detour R1 (4.8 km)',
+        name: 'Detour R1 (6.5 km)',
         status: 'Verified by dispatch',
         tone: 'ok',
-        summary: 'Clear corridor via Monbijoubrücke, Brandenburger Tor, and Straße des 17. Juni. Berlin Package (DINOv2 + Qwen3.5) runs offline on-device.',
+        summary: 'Clear corridor via Oranienburger Str., Kronprinzenbrücke, Brandenburger Tor, and Straße des 17. Juni. Berlin Package (DINOv2 + Qwen3.5) runs offline on-device.',
       },
       {
         code: 'R2',
@@ -398,8 +415,8 @@ export const messages = {
     hudNetworkVal: 'Offline Berlin bundle, 0 KB/s',
     hudManeuverLabel: 'Active segment',
     hudGnssLabel: 'Galileo satellite field',
-    hudGnssNormal: 'Trusted fix (±5 m)',
-    hudGnssDegraded: 'Degraded on B03 (±70 m)',
+    hudGnssNormal: 'Trusted fix',
+    hudGnssDegraded: 'Degraded on B03 · camera active',
     hudGnssBlocked: 'Halted before hazard',
     hudCvLabel: 'Nearest Berlin Package landmark',
     hudHint: 'Click anywhere along the route or move the slider to inspect individual segments.',
@@ -432,7 +449,7 @@ export const messages = {
       {
         tab: 'route_verdict.py',
         title: 'Pre-departure route scoring without cloud dependency',
-        body: 'Reads JSON or GeoJSON route alternatives, WGS84 hazard polygons, and observations from multiple sources. The --berlin-news-demo option loads the simulated feed and adds an app-ready conclusion to the JSON report.',
+        body: 'Reads JSON or GeoJSON route alternatives, WGS84 hazard polygons (checked via Shapely), and news/official/sensor evidence. Records expire after 24 hours by default; hard avoid and clear verdicts require kind=official and verified=true.',
         code: true,
         status: 'Working Python + llama-server module (Qwen3.5-0.8B GGUF), published in Mneeeeeew/Aventyr.',
       },
@@ -459,16 +476,16 @@ export const messages = {
     ],
 
     dispatchesTitle: 'Open-source incident feed (simulated news for AI)',
-    dispatchesLead: 'Qwen analyzes sample reports on Breite Straße (DIHK) flooding and damage to Liebknechtbrücke. Every dispatch, including the municipal update, is part of the simulation.',
+    dispatchesLead: 'Simulated Berlin traffic and emergency wire that feeds route_verdict.py with open-source reports on Breite Straße (DIHK) flooding and Liebknechtbrücke damage. Hard avoid verdicts activate only once an entry carries kind=official and verified=true.',
     dispatchesFilterLabel: 'Filter feed sources',
     dispatchesFilters: [
       ['all', 'All dispatches (5)'],
-      ['official', 'Municipal updates'],
+      ['official', 'Official (verified)'],
       ['news', 'News & traffic'],
     ],
     dispatchesJsonLink: 'Open raw JSON feed for route_verdict.py',
-    dispatchesKindOfficial: 'Simulated update',
-    dispatchesKindNews: 'Simulated news',
+    dispatchesKindOfficial: 'official · verified',
+    dispatchesKindNews: 'news · unverified',
 
     airTitle: 'Aventyr AIR: aerial inspection of blocked corridors',
     airLead: 'When satellite passes lag behind fast-moving incidents, an on-demand UAV pass gives dispatch an immediate visual check of damaged bridges or clear parallel streets. Below are four frames from the Aventyr AIR simulation set.',

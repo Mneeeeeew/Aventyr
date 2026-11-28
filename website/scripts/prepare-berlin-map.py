@@ -1,169 +1,133 @@
 import json
-import urllib.parse
+import math
 import urllib.request
-from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
 from pathlib import Path
+from PIL import Image, ImageDraw
 
 site = Path(__file__).resolve().parents[1]
+media_dir = site / "public" / "media"
 
-width, height = 880, 560
-west, east = 13.342, 13.416
-south, north = 52.508, 52.525
+ZOOM = 15
+TILE_SIZE = 256
+W_LOGICAL, H_LOGICAL = 880, 560
+
+
+def lonlat_to_tile_px(lon, lat, z=ZOOM):
+    n = 2 ** z
+    x = (lon + 180.0) / 360.0 * n * TILE_SIZE
+    lat_rad = math.radians(lat)
+    y = (1.0 - math.log(math.tan(lat_rad) + 1.0 / math.cos(lat_rad)) / math.pi) / 2.0 * n * TILE_SIZE
+    return x, y
+
+
+# Tight Central Berlin bounding box: Siegessaeule (west) -> Marienkirche / Breite Str. (east)
+left_g, top_g = lonlat_to_tile_px(13.341, 52.5275)
+right_g, bottom_g = lonlat_to_tile_px(13.414, 52.5065)
+
+cx_g = (left_g + right_g) / 2.0
+cy_g = (top_g + bottom_g) / 2.0
+span_x = right_g - left_g
+span_y = span_x * (H_LOGICAL / W_LOGICAL)
+left_g, right_g = cx_g - span_x / 2.0, cx_g + span_x / 2.0
+top_g, bottom_g = cy_g - span_y / 2.0, cy_g + span_y / 2.0
+
+x0_tile = int(math.floor(left_g / TILE_SIZE))
+x1_tile = int(math.floor(right_g / TILE_SIZE))
+y0_tile = int(math.floor(top_g / TILE_SIZE))
+y1_tile = int(math.floor(bottom_g / TILE_SIZE))
+
+tiles_coords = [(tx, ty) for tx in range(x0_tile, x1_tile + 1) for ty in range(y0_tile, y1_tile + 1)]
+out_img = media_dir / "berlin-map.jpg"
+if out_img.exists() and out_img.stat().st_size > 100_000:
+    basemap = Image.open(out_img).convert("RGB")
+    print(f"Reusing crisp Esri Central Berlin basemap: {out_img}")
+else:
+    print(f"Fetching {len(tiles_coords)} Esri World Light Gray Base tiles (z={ZOOM})...")
+    mosaic = Image.new("RGB", ((x1_tile - x0_tile + 1) * TILE_SIZE, (y1_tile - y0_tile + 1) * TILE_SIZE), (238, 241, 240))
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for (tx, ty), img in pool.map(fetch_tile, tiles_coords):
+            mosaic.paste(img, ((tx - x0_tile) * TILE_SIZE, (ty - y0_tile) * TILE_SIZE))
+    crop_box = (
+        int(round(left_g - x0_tile * TILE_SIZE)),
+        int(round(top_g - y0_tile * TILE_SIZE)),
+        int(round(right_g - x0_tile * TILE_SIZE)),
+        int(round(bottom_g - y0_tile * TILE_SIZE)),
+    )
+    basemap = mosaic.crop(crop_box).resize((W_LOGICAL * 2, H_LOGICAL * 2), Image.Resampling.LANCZOS)
+    basemap.save(out_img, "JPEG", quality=90, optimize=True)
+    print(f"Saved real Esri Central Berlin basemap: {out_img} ({out_img.stat().st_size} bytes)")
 
 
 def project(lon, lat):
-    return [
-        round((lon - west) * width / (east - west), 1),
-        round((north - lat) * height / (north - south), 1),
-    ]
+    gx, gy = lonlat_to_tile_px(lon, lat)
+    px = (gx - left_g) * W_LOGICAL / (right_g - left_g)
+    py = (gy - top_g) * H_LOGICAL / (bottom_g - top_g)
+    return [round(px, 1), round(py, 1)]
 
 
-def fetch_osrm(coords):
+def fetch_osrm(name, coords):
     coord_str = ";".join(f"{lon},{lat}" for lon, lat in coords)
     url = f"https://router.project-osrm.org/route/v1/driving/{coord_str}?overview=full&geometries=geojson"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "AventyrBerlinSite/1.0"})
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        pts = data["routes"][0]["geometry"]["coordinates"]
-        print(f"OSRM route ok ({len(pts)} pts)")
-        return [project(lon, lat) for lon, lat in pts]
-    except Exception as exc:
-        print(f"OSRM fallback ({exc})")
-        return [project(lon, lat) for lon, lat in coords]
+    req = urllib.request.Request(url, headers={"User-Agent": "AventyrBerlinDemo/1.0"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    route = data["routes"][0]
+    pts = [project(lon, lat) for lon, lat in route["geometry"]["coordinates"]]
+    dist_km = round(route["distance"] / 1000.0, 1)
+    print(f"{name}: {dist_km} km, {len(pts)} pts")
+    return pts, dist_km
 
 
-groups = defaultdict(list)
-water = []
+# Common Start: Karl-Liebknecht-Str. westbound right in front of Marienkirche (zero turnaround loops!)
+START = (13.4058, 52.5213)
+FINISH = (13.3501, 52.5145)  # Grosser Stern / Siegessaeule
 
-# Lightweight Overpass query using `out geom;` (no massive node expansion)
-query = f"""[out:json][timeout:18];
-(
-  way["highway"~"^(trunk|primary|secondary|tertiary)$"]({south},{west},{north},{east});
-  way["waterway"~"^(river|canal)$"]({south},{west},{north},{east});
-);
-out geom;"""
+# R1: Clean Northern Verified Detour (zero crossing of Liebknechtbruecke or Breite Str.!)
+r1_pts, r1_km = fetch_osrm("R1 (detour)", [
+    START,
+    (13.3945, 52.5244),  # Oranienburger Strasse
+    (13.3822, 52.5216),  # Reinhardtstrasse / Kronprinzenbruecke
+    (13.3765, 52.5163),  # Ebertstrasse at Brandenburger Tor (B03!)
+    FINISH,
+])
 
-for url in [
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-]:
-    try:
-        req = urllib.request.Request(
-            url,
-            data=("data=" + urllib.parse.quote(query)).encode("utf-8"),
-            headers={"User-Agent": "AventyrBerlinSite/1.0"},
-        )
-        with urllib.request.urlopen(req, timeout=18) as resp:
-            raw = json.loads(resp.read().decode("utf-8"))
-        for el in raw.get("elements", []):
-            geom = el.get("geometry")
-            if not geom or len(geom) < 2:
-                continue
-            pts = [project(p["lon"], p["lat"]) for p in geom]
-            tags = el.get("tags", {})
-            if tags.get("waterway") in {"river", "canal"}:
-                water.append(pts)
-            elif tags.get("highway") in {"trunk", "primary", "secondary"}:
-                groups["major"].append(pts)
-            else:
-                groups["local"].append(pts)
-        if groups["major"]:
-            print(f"Overpass OK from {url}: major={len(groups['major'])}, local={len(groups['local'])}, water={len(water)}")
-            break
-    except Exception as exc:
-        print(f"Overpass {url} failed: {exc}")
+# R2: Direct Blocked Corridor over Liebknechtbruecke (Berliner Dom HAZ001) -> Unter den Linden -> Siegessaeule
+r2_pts, r2_km = fetch_osrm("R2 (bridge)", [
+    START,
+    (13.4024, 52.5191),  # Liebknechtbruecke next to Berliner Dom (HAZ001)
+    (13.3925, 52.5170),  # Unter den Linden (westbound)
+    (13.3765, 52.5163),  # Brandenburger Tor / Ebertstrasse
+    FINISH,
+])
 
-# If all public Overpass servers are momentarily overloaded, synthesize accurate real WGS84 Central Berlin arterials & Spree geometry
-if not groups["major"]:
-    print("Using accurate WGS84 Central Berlin cartographic geometry fallback")
-    spree = [
-        (13.4160, 52.5110), (13.4105, 52.5138), (13.4059, 52.5150), (13.4032, 52.5174),
-        (13.4013, 52.5186), (13.3982, 52.5210), (13.3945, 52.5226), (13.3905, 52.5218),
-        (13.3886, 52.5206), (13.3845, 52.5215), (13.3792, 52.5208), (13.3752, 52.5192),
-        (13.3720, 52.5200), (13.3688, 52.5222), (13.3635, 52.5215), (13.3565, 52.5192),
-        (13.3490, 52.5202), (13.3420, 52.5214),
-    ]
-    kupfergraben = [
-        (13.4048, 52.5142), (13.4018, 52.5152), (13.3992, 52.5173), (13.3968, 52.5198), (13.3945, 52.5226),
-    ]
-    landwehr = [
-        (13.3420, 52.5092), (13.3520, 52.5082), (13.3645, 52.5068),
-    ]
-    water = [[project(lo, la) for lo, la in line] for line in (spree, kupfergraben, landwehr)]
-
-    major_wgs84 = [
-        [(13.3420, 52.5141), (13.3501, 52.5145), (13.3777, 52.5163), (13.3972, 52.5174), (13.4032, 52.5194), (13.4130, 52.5225)],  # Str. des 17. Juni -> Unter den Linden -> Karl-Liebknecht
-        [(13.3887, 52.5080), (13.3886, 52.5250)],  # Friedrichstrasse
-        [(13.3775, 52.5080), (13.3775, 52.5180), (13.3758, 52.5238)],  # Ebertstrasse / Scheidemannstr.
-        [(13.3501, 52.5145), (13.3470, 52.5248)],  # Altonaer Str.
-        [(13.3501, 52.5145), (13.3545, 52.5125), (13.3580, 52.5080)],  # Hofjaegerallee
-        [(13.3501, 52.5145), (13.3635, 52.5190), (13.3740, 52.5190)],  # John-Foster-Dulles-Allee
-        [(13.3501, 52.5145), (13.3420, 52.5112)],  # Spreeweg / Bellevue
-        [(13.3775, 52.5096), (13.3886, 52.5105), (13.4012, 52.5117), (13.4059, 52.5144), (13.4135, 52.5168)],  # Leipziger Str. -> Muehlendamm -> Grunerstr.
-        [(13.3775, 52.5096), (13.3680, 52.5116), (13.3545, 52.5125)],  # Tiergartenstrasse
-        [(13.3976, 52.5248), (13.4036, 52.5223), (13.4071, 52.5206), (13.4130, 52.5175)],  # Spandauer / Alexanderplatz
-        [(13.3887, 52.5245), (13.3976, 52.5230), (13.4140, 52.5248)],  # Oranienburger / Torstr.
-        [(13.3710, 52.5250), (13.3710, 52.5195), (13.3726, 52.5159), (13.3720, 52.5080)],  # Entlastungsstrasse / Yitzhak-Rabin
-    ]
-    local_wgs84 = [
-        [(13.3775, 52.5179), (13.3886, 52.5177), (13.3965, 52.5180)],  # Dorotheenstrasse
-        [(13.3775, 52.5146), (13.3886, 52.5148), (13.3985, 52.5150)],  # Behrenstrasse
-        [(13.3820, 52.5080), (13.3820, 52.5230)],  # Wilhelmstrasse
-        [(13.3935, 52.5080), (13.3935, 52.5225)],  # Charlottenstrasse
-        [(13.3975, 52.5080), (13.3976, 52.5235)],  # Markgrafenstrasse / Monbijou
-        [(13.4032, 52.5080), (13.4036, 52.5245)],  # Breite / Spandauer
-        [(13.3886, 52.5130), (13.4012, 52.5132)],  # Franzoesische Str.
-        [(13.3775, 52.5122), (13.3980, 52.5124)],  # Mohrenstrasse
-        [(13.3620, 52.5152), (13.3620, 52.5112)],  # Grosser Weg Tiergarten
-        [(13.3560, 52.5149), (13.3560, 52.5192)],  # Bellevueallee
-        [(13.3755, 52.5186), (13.3845, 52.5198), (13.3924, 52.5218)],  # Reichstagufer / Am Weidendamm
-    ]
-    groups["major"] = [[project(lo, la) for lo, la in line] for line in major_wgs84]
-    groups["local"] = [[project(lo, la) for lo, la in line] for line in local_wgs84]
-
-# Street-snapped routes via OSRM (falls back cleanly to accurate waypoints if offline)
-r1_waypoints = [
-    (13.4071, 52.5206),  # Marienkirche
-    (13.4036, 52.5223),  # Hackescher Markt
-    (13.3976, 52.5230),  # Monbijoubruecke
-    (13.3887, 52.5204),  # Friedrichstrasse
-    (13.3820, 52.5179),  # Dorotheenstrasse
-    (13.3775, 52.5163),  # Brandenburger Tor
-    (13.3640, 52.5153),  # Strasse des 17. Juni
-    (13.3501, 52.5145),  # Siegessaeule
-]
-r2_waypoints = [
-    (13.4071, 52.5206),  # Marienkirche
-    (13.4013, 52.5186),  # Liebknechtbruecke / Berliner Dom (HAZ001)
-    (13.3886, 52.5167),  # Unter den Linden
-    (13.3775, 52.5163),  # Brandenburger Tor
-    (13.3501, 52.5145),  # Siegessaeule
-]
-r3_waypoints = [
-    (13.4071, 52.5206),  # Marienkirche
-    (13.4059, 52.5144),  # Muehlendammbruecke (HAZ002)
-    (13.3886, 52.5105),  # Leipziger Strasse
-    (13.3775, 52.5096),  # Potsdamer Platz
-    (13.3545, 52.5125),  # Hofjaegerallee
-    (13.3501, 52.5145),  # Siegessaeule
-]
-
-routes = [fetch_osrm(r1_waypoints), fetch_osrm(r2_waypoints), fetch_osrm(r3_waypoints)]
+# R3: Southern Blocked Corridor through Breite Strasse / DIHK (HAZ002) -> Leipziger Str. -> Potsdamer Platz -> Tiergartenstr. -> Siegessaeule
+r3_pts, r3_km = fetch_osrm("R3 (flood)", [
+    START,
+    (13.4036, 52.5155),  # Breite Strasse right at DIHK (HAZ002)
+    (13.3950, 52.5108),  # Leipziger Strasse (straight!)
+    (13.3768, 52.5096),  # Potsdamer Platz
+    (13.3620, 52.5108),  # Tiergartenstrasse
+    FINISH,
+])
 
 hazards = {
-    "bridge": project(13.4013, 52.5186),
-    "flood": project(13.4059, 52.5144),
-    "gnss": project(13.3777, 52.5163),
+    "bridge": project(13.4024, 52.5191),  # Liebknechtbruecke / Berliner Dom (HAZ001)
+    "flood": project(13.4036, 52.5155),   # Breite Strasse / DIHK (HAZ002)
+    "gnss": project(13.3765, 52.5163),    # Brandenburger Tor / Ebertstrasse (B03)
 }
+
+min_d_bridge = min(math.hypot(x - hazards["bridge"][0], y - hazards["bridge"][1]) for x, y in r1_pts)
+min_d_flood = min(math.hypot(x - hazards["flood"][0], y - hazards["flood"][1]) for x, y in r1_pts)
+print(f"R1 clearance: bridge={min_d_bridge:.1f}px, flood={min_d_flood:.1f}px")
 
 landmarks = [
     {
         "id": "MARIENKIRCHE",
         "uk": "Церква Святої Марії (Marienkirche)",
         "en": "St. Mary’s Church (Marienkirche)",
-        "p": project(13.4071, 52.5206),
+        "p": project(13.4063, 52.5207),
         "seg": "B01",
         "conf": 0.865,
         "degraded": False,
@@ -188,16 +152,33 @@ landmarks = [
     },
 ]
 
+cum = [0.0]
+for i in range(1, len(r1_pts)):
+    cum.append(cum[-1] + math.hypot(r1_pts[i][0] - r1_pts[i - 1][0], r1_pts[i][1] - r1_pts[i - 1][1]))
+best_idx = min(range(len(r1_pts)), key=lambda i: math.hypot(r1_pts[i][0] - hazards["gnss"][0], r1_pts[i][1] - hazards["gnss"][1]))
+gnss_progress = round(cum[best_idx] / cum[-1], 3)
+print(f"Brandenburg Gate R1 progress={gnss_progress}")
+
 map_data = {
-    "width": width,
-    "height": height,
-    "groups": groups,
-    "water": water,
-    "routes": routes,
+    "width": W_LOGICAL,
+    "height": H_LOGICAL,
+    "routes": [r1_pts, r2_pts, r3_pts],
+    "routeKm": [r1_km, r2_km, r3_km],
+    "gnssProgress": gnss_progress,
     "hazards": hazards,
     "landmarks": landmarks,
 }
 
 out = site / "src" / "map-data.json"
 out.write_text(json.dumps(map_data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-print(f"Wrote Berlin map-data.json ({out.stat().st_size} bytes)")
+
+# Diagnostic visual check image
+diag = basemap.copy()
+dr = ImageDraw.Draw(diag)
+for r, col in zip([r3_pts, r2_pts, r1_pts], [(166, 94, 0), (184, 50, 39), (13, 110, 66)]):
+    dr.line([(x * 2, y * 2) for x, y in r], fill=col, width=7)
+for k, (x, y) in hazards.items():
+    dr.ellipse((x * 2 - 14, y * 2 - 14, x * 2 + 14, y * 2 + 14), outline=(17, 22, 20), width=4)
+diag_path = Path(r"C:\Users\Пользователь\.gemini\antigravity\brain\7fc0ae42-8874-4469-a545-da7ab91d9b1b\scratch\berlin-routes-check.jpg")
+diag.save(diag_path, quality=88)
+print(f"Saved diagnostic preview: {diag_path}")
