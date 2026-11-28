@@ -110,29 +110,29 @@ export const verdictCliSnippet = 'python route_verdict.py --berlin-news-demo --o
 
 export const maneuvers = {
   uk: {
-    b03: { seg: 'B03', street: 'Ebertstraße · Brandenburger Tor', dist: '950 м', turn: 'Деградація GNSS — звірка камерою за BRANDENBURG_GATE' },
+    b03: { seg: 'B03', street: 'Ebertstraße · Brandenburger Tor', dist: '400 м', turn: 'Деградація GNSS — звірка камерою за BRANDENBURG_GATE' },
     r1: [
-      { until: 0.25, seg: 'B01', street: 'Spandauer Str. → Oranienburger Str.', dist: '1.6 км', turn: 'Виїзд на північ в обхід Liebknechtbrücke' },
-      { until: 0.61, seg: 'B02', street: 'Oranienburger Str. → Reinhardtstraße', dist: '2.3 км', turn: 'Перетин Шпрее по Kronprinzenbrücke до центру' },
-      { until: 0.90, seg: 'B04', street: 'Straße des 17. Juni (Тіргартен)', dist: '1.9 км', turn: 'Прямо вільним коридором (Aventyr AIR 10/10)' },
-      { until: 1.01, seg: 'B05', street: 'Großer Stern · Siegessäule', dist: '600 м', turn: 'Прибуття до об’єкта біля VICTORY_COLUMN' },
+      { until: 0.25, seg: 'B01', street: 'Dircksenstraße → Spandauer Str. → Monbijouplatz', dist: '1.5 км', turn: 'Виїзд на північ в обхід Liebknechtbrücke' },
+      { until: 0.59, seg: 'B02', street: 'Oranienburger Str. → Friedrichstraße → Dorotheenstraße', dist: '2.0 км', turn: 'Перетин Шпрее та вихід на Ebertstraße' },
+      { until: 0.89, seg: 'B04', street: 'Straße des 17. Juni (Тіргартен)', dist: '1.8 км', turn: 'Прямо вільним коридором (Aventyr AIR 10/10)' },
+      { until: 1.01, seg: 'B05', street: 'Großer Stern · Siegessäule → Hofjägerallee', dist: '600 м', turn: 'Прибуття до об’єкта біля VICTORY_COLUMN' },
     ],
     approach: {
-      1: { seg: 'R2', street: 'Karl-Liebknecht-Str. → Liebknechtbrücke', dist: '450 м', turn: 'Під’їзд до мосту (попереду HAZ001)' },
-      2: { seg: 'R3', street: 'Spandauer Str. → Breite Straße (DIHK)', dist: '720 м', turn: 'Під’їзд до DIHK (попереду повінь HAZ002)' },
+      1: { seg: 'R2', street: 'Karl-Liebknecht-Str. → Schloßplatz', dist: '850 м', turn: 'Під’їзд до мосту (попереду HAZ001)' },
+      2: { seg: 'R3', street: 'Spandauer Str. → Breite Straße / Mühlendamm', dist: '1.1 км', turn: 'Під’їзд до DIHK (попереду повінь HAZ002)' },
     },
   },
   en: {
-    b03: { seg: 'B03', street: 'Ebertstraße · Brandenburger Tor', dist: '950 m', turn: 'GNSS degraded — camera lock on BRANDENBURG_GATE' },
+    b03: { seg: 'B03', street: 'Ebertstraße · Brandenburger Tor', dist: '400 m', turn: 'GNSS degraded — camera lock on BRANDENBURG_GATE' },
     r1: [
-      { until: 0.25, seg: 'B01', street: 'Spandauer Str. → Oranienburger Str.', dist: '1.6 km', turn: 'Head north to bypass Liebknechtbrücke' },
-      { until: 0.61, seg: 'B02', street: 'Oranienburger Str. → Reinhardtstraße', dist: '2.3 km', turn: 'Cross the Spree via Kronprinzenbrücke' },
-      { until: 0.90, seg: 'B04', street: 'Straße des 17. Juni (Tiergarten)', dist: '1.9 km', turn: 'Continue on clear bypass (Aventyr AIR 10/10)' },
-      { until: 1.01, seg: 'B05', street: 'Großer Stern · Siegessäule', dist: '600 m', turn: 'Arrive at site by VICTORY_COLUMN' },
+      { until: 0.25, seg: 'B01', street: 'Dircksenstraße → Spandauer Str. → Monbijouplatz', dist: '1.5 km', turn: 'Head north to bypass Liebknechtbrücke' },
+      { until: 0.59, seg: 'B02', street: 'Oranienburger Str. → Friedrichstraße → Dorotheenstraße', dist: '2.0 km', turn: 'Cross the Spree and approach Ebertstraße' },
+      { until: 0.89, seg: 'B04', street: 'Straße des 17. Juni (Tiergarten)', dist: '1.8 km', turn: 'Continue on clear bypass (Aventyr AIR 10/10)' },
+      { until: 1.01, seg: 'B05', street: 'Großer Stern · Siegessäule → Hofjägerallee', dist: '600 m', turn: 'Arrive at site by VICTORY_COLUMN' },
     ],
     approach: {
-      1: { seg: 'R2', street: 'Karl-Liebknecht-Str. → Liebknechtbrücke', dist: '450 m', turn: 'Approaching bridge closure (HAZ001 ahead)' },
-      2: { seg: 'R3', street: 'Spandauer Str. → Breite Straße (DIHK)', dist: '720 m', turn: 'Approaching DIHK flood zone (HAZ002 ahead)' },
+      1: { seg: 'R2', street: 'Karl-Liebknecht-Str. → Schloßplatz', dist: '850 m', turn: 'Approaching bridge closure (HAZ001 ahead)' },
+      2: { seg: 'R3', street: 'Spandauer Str. → Breite Straße / Mühlendamm', dist: '1.1 km', turn: 'Approaching DIHK flood zone (HAZ002 ahead)' },
     },
   },
 }
@@ -168,16 +168,16 @@ export const messages = {
     ],
 
     scenarioTitle: 'Сценарій виїзду в центрі Берліна',
-    scenarioLead: 'Реальний дорожній граф Берліна довжиною 6.5 км від Церкви Святої Марії (Marienkirche) до Колонни Перемоги (Siegessäule). Перемикайте три маршрути або рухайте повзунок, щоб перевірити перехід на камеру біля Бранденбурзьких воріт (сегмент B03).',
+    scenarioLead: 'Реальний дорожній граф Берліна довжиною 5.9 км від Церкви Святої Марії (Marienkirche) до Колонни Перемоги (Siegessäule). Перемикайте три маршрути або рухайте повзунок, щоб перевірити перехід на камеру біля Бранденбурзьких воріт (сегмент B03).',
     mapAlt: 'Карта центру Берліна з річкою Шпрее, маршрутами R1, R2, R3, перекриттям мосту Liebknechtbrücke біля Берлінського собору, підтопленням на Breite Straße (DIHK) та зоною деградації GNSS біля Бранденбурзьких воріт',
     routeGroupLabel: 'Вибір маршруту',
     routes: [
       {
         code: 'R1',
-        name: 'Об’їзд R1 (6.5 км)',
+        name: 'Об’їзд R1 (5.9 км)',
         status: 'Підтверджено диспетчером',
         tone: 'ok',
-        summary: 'Вільний коридор через Oranienburger Str., Kronprinzenbrücke, Brandenburger Tor і Straße des 17. Juni. Каталог Berlin Package (DINOv2 + Qwen3.5) працює офлайн на пристрої.',
+        summary: 'Вільний коридор через Monbijouplatz, Oranienburger Str., Friedrichstraße, Brandenburger Tor і Straße des 17. Juni. Каталог Berlin Package (DINOv2 + Qwen3.5) працює офлайн на пристрої.',
       },
       {
         code: 'R2',
@@ -381,16 +381,16 @@ export const messages = {
     ],
 
     scenarioTitle: 'Central Berlin field corridor scenario',
-    scenarioLead: 'A real 6.5 km Berlin street graph from St. Mary’s Church (Marienkirche) to Victory Column (Siegessäule). Switch between three corridors or move the slider to inspect visual landmark handover by Brandenburg Gate (segment B03).',
+    scenarioLead: 'A real 5.9 km Berlin street graph from St. Mary’s Church (Marienkirche) to Victory Column (Siegessäule). Switch between three corridors or move the slider to inspect visual landmark handover by Brandenburg Gate (segment B03).',
     mapAlt: 'Central Berlin street map with the Spree river, routes R1, R2, R3, emergency bridge blockage on Liebknechtbrücke near Berlin Cathedral, Breite Straße (DIHK) flooding, and GNSS degradation by Brandenburg Gate',
     routeGroupLabel: 'Route selection',
     routes: [
       {
         code: 'R1',
-        name: 'Detour R1 (6.5 km)',
+        name: 'Detour R1 (5.9 km)',
         status: 'Verified by dispatch',
         tone: 'ok',
-        summary: 'Clear corridor via Oranienburger Str., Kronprinzenbrücke, Brandenburger Tor, and Straße des 17. Juni. Berlin Package (DINOv2 + Qwen3.5) runs offline on-device.',
+        summary: 'Clear corridor via Monbijouplatz, Oranienburger Str., Friedrichstraße, Brandenburger Tor, and Straße des 17. Juni. Berlin Package (DINOv2 + Qwen3.5) runs offline on-device.',
       },
       {
         code: 'R2',

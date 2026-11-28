@@ -1,9 +1,9 @@
 import data from './map-data.json'
 
-const { width, height, routes, gnssProgress = 0.682, hazards, landmarks, pois = [] } = data
-const startPt = routes[0][0]
-const endPt = routes[0].at(-1)
-const EW_RADIUS = 56
+const { width, height, start, finish, routes, gnssProgress = 0.63, hazards, landmarks, pois = [] } = data
+const startPt = start || routes[0][0]
+const endPt = finish || routes[0].at(-1)
+const EW_RADIUS = hazards.gnssRadius || 36
 
 const palette = {
   bg: '#eef2f0',
@@ -424,7 +424,7 @@ export function createRouteMap(
     const [gx, gy] = hazards.gnss
     const distToEw = Math.hypot(pos.x - gx, pos.y - gy)
     const inEwZone = selected === 0 && distToEw < EW_RADIUS
-    const gnssAcc = inEwZone ? Math.round(20 + 50 * Math.max(0, 1 - distToEw / EW_RADIUS)) : 5
+    const gnssAcc = inEwZone ? Math.min(70, Math.round(22 + 70 * Math.max(0, 1 - distToEw / EW_RADIUS))) : 5
     const blocked = selected !== 0 && clamped >= cap - 0.004
 
     return {
@@ -528,7 +528,7 @@ export function createRouteMap(
 
     // 5. Auxiliary Berlin visual orientation objects (skyline & corridor buildings)
     const poiOffsets = {
-      FERNSEHTURM: [0, 17],
+      FERNSEHTURM: [10, 18],
       NEUE_SYNAGOGE: [0, -17],
       REICHSTAG: [0, -17],
       BERLINER_DOM: [-8, -17],
@@ -557,14 +557,16 @@ export function createRouteMap(
       border: palette.flood,
     })
 
-    // 7. Start dot on Karl-Liebknecht-Str.
-    ctx.beginPath()
-    ctx.arc(startPt[0], startPt[1], 5.5, 0, Math.PI * 2)
-    ctx.fillStyle = palette.white
-    ctx.fill()
-    ctx.strokeStyle = palette.ink
-    ctx.lineWidth = 2.4
-    ctx.stroke()
+    // 7. Start (A) & Finish (B) markers from Untitled.geojson
+    for (const [pt, col] of [[startPt, palette.ink], [endPt, palette.ok]]) {
+      ctx.beginPath()
+      ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2)
+      ctx.fillStyle = palette.white
+      ctx.fill()
+      ctx.strokeStyle = col
+      ctx.lineWidth = 2.6
+      ctx.stroke()
+    }
 
     // 8. Validated Berlin Package AI Landmarks (architectural icon badges + camera lock sightline)
     for (const lm of landmarks) {
@@ -622,14 +624,14 @@ export function createRouteMap(
 
     // 10. Crisp Central Berlin cartographic pill labels (zero overlap with icons!)
     const labels = locale === 'en'
-      ? ['Start · Marienkirche', 'Siegessäule', 'Bridge blocked · HAZ001', 'Flood · HAZ002', 'B03 · Brandenburger Tor']
-      : ['Старт · Marienkirche', 'Siegessäule', 'Перекриття · HAZ001', 'Підтоплення · HAZ002', 'B03 · Brandenburger Tor']
+      ? ['Start · Marienkirche', 'Finish · Siegessäule', 'Bridge blocked · HAZ001', 'Flood · HAZ002', 'B03 · Brandenburger Tor']
+      : ['Старт · Marienkirche', 'Фініш · Siegessäule', 'Перекриття · HAZ001', 'Підтоплення · HAZ002', 'B03 · Brandenburger Tor']
 
-    drawTag(ctx, startPt, labels[0], palette.ink, uiScale, true, -32)
-    drawTag(ctx, endPt, labels[1], palette.ok, uiScale, true, 28)
+    drawTag(ctx, startPt, labels[0], palette.ink, uiScale, true, -24)
+    drawTag(ctx, endPt, labels[1], palette.ok, uiScale, true, 16)
     drawTag(ctx, hazards.bridge, labels[2], palette.danger, uiScale, false, 24)
     drawTag(ctx, hazards.flood, labels[3], palette.flood, uiScale, false, 28)
-    drawTag(ctx, hazards.gnss, labels[4], palette.warn, uiScale, false, 50)
+    drawTag(ctx, hazards.gnss, labels[4], palette.warn, uiScale, false, 48)
   }
 
   function loop(now) {

@@ -10,7 +10,7 @@ let activeRoute = 0
 let activeVerdictTab = 0
 let activeDispatchFilter = 'all'
 let activeAirFrame = 1 // Default to Frame 05 (emergency bridge blockage)
-let lastProgress = 0.682
+let lastProgress = 0.63
 let mapController = null
 
 const subtitlesUrl = URL.createObjectURL(new Blob([ukrainianSubtitles], { type: 'text/vtt' }))
