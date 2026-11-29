@@ -323,14 +323,14 @@ export const messages = {
     pilotCta: 'Запросити пілот для автопарку',
 
     partnersHeading: 'Потенційні клієнти та пілотні партнери',
-    partnersNote: 'Нижче наведено реальних комунальних і кризових операторів, чий профіль автопарків відповідає архітектурі Aventyr (цільові партнери для пілотів, не чинні контракти).',
+    partnersNote: 'Типи організацій і реальні приклади українських операторів, чиї виїзні автопарки відповідають архітектурі Aventyr (цільові партнери для пілотів, не чинні контракти).',
     partners: [
-      ['Водоканал · Берлін', 'Berliner Wasserbetriebe (BWB)', 'Аварійні бригади водопостачання й каналізації у центрі Берліна — прямий збіг зі сценарієм підтоплень і перекриттів у Мітте.'],
-      ['Електромережі · Берлін', 'Stromnetz Berlin', 'Обслуговування понад 35 000 км розподільчих мереж столиці з потребою швидкого доїзду ремонтних екіпажів за будь-яких перекриттів.'],
-      ['Цивільний захист · Німеччина', 'THW (Technisches Hilfswerk)', 'Федеральна служба технічної допомоги при повенях, пошкодженнях мостів і кризовій логістиці в містах ЄС.'],
-      ['Водопостачання · Україна', 'Київводоканал / Львівводоканал', 'Комунальні автопарки на Android, які щодня працюють в умовах періодичної деградації GNSS та аварійних перекриттів.'],
-      ['Енергомережі · Україна', 'ДТЕК Мережі', 'Виїзні ремонтні бригади розподільчих електромереж, для яких офлайн-навігація й перевірка проїзності скорочують час відновлення.'],
-      ['Міська інфраструктура · Берлін', 'Berliner Stadtreinigung (BSR)', 'Великий муніципальний спецтранспорт із планшетами в кабіні, що залежить від актуальної проїзності мостів і центральних артерій.'],
+      ['Водоканали', 'Міські та обласні водоканали', 'Київводоканал, Львівводоканал, Дніпроводоканал — аварійно-відновлювальні бригади на Android, що працюють за перекриттів і деградації GNSS.'],
+      ['Тепломережі', 'Підприємства тепломереж (ТКЕ)', 'Київтеплоенерго та міські тепломережі — виїзні екіпажі ремонту теплотрас і котелень, де офлайн-доїзд скорочує час відновлення тепла.'],
+      ['ГО · Громадські організації', 'Громадські організації реагування', 'ГО «Проліска», ГО «База UA» та волонтерські штаби — мобільні гуманітарні й евакуаційні екіпажі, яким потрібна навігація без зв’язку.'],
+      ['БО · Благодійні організації', 'Благодійні організації доставки', 'Регіональні та національні БО — автопарки доставки води, медикаментів і генераторів у громади з пошкодженими чи перекритими дорогами.'],
+      ['БФ · Благодійні фонди', 'Гуманітарні благодійні фонди', 'БФ «Карітас Україна», БФ «Восток SOS», БФ «СпівДія» — координація виїзних місій з урахуванням підтоплень, перекриттів і втрати GPS.'],
+      ['ГО / БФ · Швидке реагування', 'Загони швидкого реагування', 'Загони швидкого реагування ТЧХУ та добровольчі рятувальні ГО — польові екіпажі, яким критично важливо тримати маршрут без супутникового фіксу.'],
     ],
 
     teamTitle: 'Про нашу команду',
@@ -569,14 +569,14 @@ export const messages = {
     pilotCta: 'Request a utility pilot',
 
     partnersHeading: 'Potential clients & pilot partners',
-    partnersNote: 'Real municipal and critical-infrastructure operators whose field fleets match Aventyr’s offline Android architecture (target pilot profiles, not active contracts or endorsements).',
+    partnersNote: 'Target organization profiles and examples of Ukrainian utility and humanitarian fleets matching Aventyr’s offline Android architecture (target pilot profiles, not active contracts).',
     partners: [
-      ['Water utility · Berlin', 'Berliner Wasserbetriebe (BWB)', 'Emergency water and sewer maintenance crews across central Berlin—directly matching our Mitte flooding and roadblock scenario.'],
-      ['Power grid · Berlin', 'Stromnetz Berlin', 'Operates over 35,000 km of Berlin’s electricity distribution grid with mobile emergency crews needing verified urban routing.'],
-      ['Civil protection · Germany', 'THW (Technisches Hilfswerk)', 'Germany’s Federal Agency for Technical Relief responding to urban floods, structural bridge failures, and disaster logistics.'],
-      ['Water utilities · Ukraine', 'Kyivvodokanal / Lvivvodokanal', 'Large municipal Android fleets operating daily under intermittent GNSS jamming and infrastructure repair closures.'],
-      ['Power grids · Ukraine', 'DTEK Grids', 'Emergency distribution repair crews where offline landmark guidance and pre-departure corridor checks cut restoration time.'],
-      ['Municipal fleet · Berlin', 'Berliner Stadtreinigung (BSR)', 'Large urban utility fleet running in-cab tablets that depend on up-to-date bridge passability and central corridor routing.'],
+      ['Water utilities', 'Municipal & regional water utilities', 'Kyivvodokanal, Lvivvodokanal, DniproVodokanal — Android repair fleets responding to pipe bursts under road closures and GNSS degradation.'],
+      ['District heating', 'Municipal heating networks', 'Kyivteploenergo and regional district heating operators — mobile heating repair crews needing offline routing during outages and severe weather.'],
+      ['NGOs (CSOs)', 'Civil response NGOs', 'Proliska, Baza UA, and local volunteer response groups — mobile humanitarian and evacuation crews navigating without cellular connectivity.'],
+      ['Charitable organizations', 'Aid delivery charities', 'Regional and national charitable organizations delivering water, medicine, and generators into communities with disrupted road access.'],
+      ['Charitable foundations', 'Humanitarian foundations', 'Caritas Ukraine, Vostok SOS, SpivDiia — field mission coordination accounting for flooded roads, bridge closures, and GPS loss.'],
+      ['NGOs / Foundations · Rapid relief', 'Emergency response teams', 'Ukrainian Red Cross emergency response teams and volunteer rescue NGOs requiring reliable turn guidance even without satellite fix.'],
     ],
 
     teamTitle: 'About our team',
