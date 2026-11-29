@@ -128,8 +128,7 @@ img, video, svg {
 }
 
 .deferred-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto none auto 620px;
+  scroll-margin-top: 64px;
 }
 
 /* Header */
@@ -163,11 +162,11 @@ img, video, svg {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 2vw, 1.85rem);
+  gap: clamp(0.75rem, 1.35vw, 1.35rem);
 }
 .site-nav a {
-  font-size: 0.9rem;
-  font-weight: 480;
+  font-size: 0.86rem;
+  font-weight: 490;
   color: var(--muted);
   white-space: nowrap;
   transition: color 0.14s ease;
@@ -961,84 +960,150 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   color: var(--muted);
 }
 
-/* EU Space Programme Technologies */
-.eu-space-grid {
+/* EU Space Programme Technology Stack (Enterprise Architectural Matrix) */
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--signal);
+}
+.status-dot[data-tone="planned"] {
+  background: transparent;
+  border: 1.5px solid var(--muted);
+}
+
+.tech-stack-frame {
   margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem;
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--ink);
+  background: var(--bg);
 }
-.eu-space-card {
-  padding: 1.35rem 1.4rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
+.tech-stack-bar {
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--border-strong);
   background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.eu-space-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem 0.75rem;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.78rem;
 }
-.eu-space-title-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
+.tech-stack-label {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--ink);
 }
-.eu-icon-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  background: var(--signal-tint);
-  color: var(--signal);
-  border: 1px solid #c3dfd0;
-}
-.eu-icon-box[data-tone="planned"] {
-  background: var(--warn-tint);
-  color: var(--warn);
-  border-color: #e4c694;
-}
-.eu-space-head h3 {
-  font-size: 1.1rem;
-  font-weight: 640;
-  letter-spacing: -0.015em;
-}
-.eu-space-badge {
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 0.76rem;
-  font-weight: 580;
-  background: var(--signal-tint);
-  color: var(--signal);
-}
-.eu-space-badge[data-tone="planned"] {
-  background: var(--warn-tint);
-  color: var(--warn);
-}
-.eu-space-card p {
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: var(--muted);
-}
-.eu-card-links {
-  margin-top: auto;
-  padding-top: 0.35rem;
+.tech-stack-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.2rem;
+  gap: 0.65rem 1.25rem;
+  color: var(--muted);
+}
+.tech-stack-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tech-stack-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-strong);
+}
+.eu-space-card {
+  padding: 1.35rem 1.25rem;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tech-col-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.tech-col-code {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tech-col-icon {
+  color: var(--ink);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.eu-space-card h3 {
+  margin-top: 0.85rem;
+  font-size: 1.12rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.tech-col-role {
+  margin-top: 0.3rem;
+  font-size: 0.83rem;
+  line-height: 1.42;
+  color: var(--muted);
+}
+.tech-col-specs {
+  margin-block: 0.9rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.tech-col-specs > div {
+  padding-block: 0.48rem;
+  display: grid;
+  gap: 0.16rem;
+}
+.tech-col-specs > div + div {
+  border-top: 1px solid var(--border);
+}
+.tech-col-specs dt {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.tech-col-specs dd {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.tech-status-dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+.tech-status-dd[data-tone="active"] {
+  color: var(--signal);
+}
+.tech-status-dd[data-tone="planned"] {
+  color: var(--muted);
+}
+.tech-col-body {
+  font-size: 0.88rem;
+  line-height: 1.54;
+  color: var(--ink);
+}
+.eu-card-links {
+  margin-top: auto;
+  padding-top: 0.95rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
 }
 .eu-card-links .text-link {
-  font-size: 0.86rem;
+  font-size: 0.82rem;
 }
 .eu-card-links .link-muted {
   color: var(--muted);
@@ -1140,9 +1205,112 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   color: var(--muted);
 }
 
-/* Aventyr AIR Frame Viewer */
+/* Aventyr AIR + Mesh Network Blueprint & Frame Viewer */
+.mesh-blueprint {
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--ink);
+  background: var(--surface);
+}
+.mesh-head h3 {
+  font-size: clamp(1.2rem, 1.02rem + 0.55vw, 1.5rem);
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.mesh-head p {
+  margin-top: 0.5rem;
+  max-width: 72ch;
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.mesh-figure {
+  margin-top: 1.25rem;
+}
+.mesh-svg-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+}
+.mesh-svg {
+  width: 100%;
+  min-width: 780px;
+  height: auto;
+}
+.mesh-figure figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.mesh-steps {
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
+}
+.mesh-step-item {
+  padding: 1rem 1.05rem;
+  background: var(--bg);
+  min-width: 0;
+}
+.mesh-step-item strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--signal);
+}
+.mesh-step-item p {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.mesh-why {
+  margin-top: 1.35rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--border-strong);
+}
+.mesh-why h4 {
+  font-size: 0.94rem;
+  font-weight: 640;
+}
+.mesh-benefits {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.mesh-benefit {
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--signal);
+}
+.mesh-benefit strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 630;
+}
+.mesh-benefit p {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
 .air-viewer {
-  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  margin-top: clamp(2rem, 4vw, 2.75rem);
+}
+.air-viewer-heading {
+  margin-bottom: 0.9rem;
+  font-size: 1.08rem;
+  font-weight: 630;
 }
 .air-controls {
   display: flex;
@@ -1192,19 +1360,20 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--ink);
 }
 .qa-stats > div {
   padding: 1rem 1.15rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
   background: var(--bg);
 }
 .qa-stats dt {
   font-family: var(--font-mono);
   font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.55rem);
   font-weight: 660;
-  color: var(--signal);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .qa-stats dd {
@@ -1214,17 +1383,17 @@ tr[data-status="FALSE_MATCH"] .status-tag {
 }
 
 .qa-grid {
-  margin-top: 1.1rem;
+  margin-top: 1rem;
   padding: 0;
   list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem;
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
 }
 .qa-card {
   padding: 1.3rem 1.35rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
   background: var(--bg);
   display: flex;
   flex-direction: column;
@@ -1243,12 +1412,12 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   letter-spacing: -0.015em;
 }
 .qa-badge {
-  padding: 2px 8px;
-  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  background: var(--signal-tint);
   color: var(--signal);
 }
 .qa-card p {
@@ -1267,12 +1436,12 @@ tr[data-status="FALSE_MATCH"] .status-tag {
 /* Film & CASSINI */
 .film-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: clamp(1.75rem, 4vw, 3.5rem);
   align-items: center;
 }
 .film-copy h2 {
-  font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem);
+  font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.45rem);
   line-height: 1.1;
   letter-spacing: -0.025em;
   font-weight: 600;
@@ -1282,13 +1451,52 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   color: var(--muted);
 }
 .film-actions {
-  margin-top: 1.4rem;
+  margin-top: 1.35rem;
+}
+.film-chapters {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.film-chapters-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.film-chapter-list {
+  margin-top: 0.55rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.film-chapter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  text-align: left;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.film-chapter-btn:hover {
+  border-color: var(--ink);
+  background: var(--bg);
+}
+.film-chapter-btn .mono-num {
+  color: var(--signal);
+  font-size: 0.76rem;
 }
 .cassini-note {
-  margin-top: 1.5rem;
-  padding-top: 1.1rem;
+  margin-top: 1.15rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--border);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--muted);
 }
 
@@ -1456,14 +1664,14 @@ tr[data-status="FALSE_MATCH"] .status-tag {
 }
 .roadmap-panel-outcome {
   padding: 1.15rem 1.25rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid #c3dfd0;
-  background: var(--signal-tint);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--signal);
+  background: var(--surface);
 }
 .roadmap-panel-outcome h4 {
   font-size: 0.84rem;
   font-weight: 640;
-  color: var(--signal);
+  color: var(--ink);
 }
 .roadmap-panel-outcome p {
   margin-top: 0.45rem;
@@ -1537,9 +1745,9 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   gap: 1.25rem;
 }
 .pricing-card[data-featured="true"] {
-  border-color: var(--signal);
+  border-color: var(--ink);
   border-width: 2px;
-  background: var(--signal-tint);
+  background: var(--bg);
 }
 .pricing-name-row {
   display: flex;
@@ -1731,24 +1939,25 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   font-weight: 400;
 }
 
-/* Real Budget Headline Strip & Investors */
+/* Real Budget Headline Strip, Financial Charts & Investors */
 .budget-stats {
   margin-top: clamp(1.75rem, 3.5vw, 2.4rem);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--ink);
 }
 .budget-stats > div {
   padding: 1rem 1.15rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
   background: var(--bg);
 }
 .budget-stats dt {
   font-family: var(--font-mono);
   font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.55rem);
   font-weight: 660;
-  color: var(--signal);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .budget-stats dd {
@@ -1756,6 +1965,117 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   font-size: 0.84rem;
   color: var(--muted);
 }
+
+.finance-charts-grid {
+  margin-top: 1.1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.chart-panel {
+  padding: 1.25rem 1.3rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  min-width: 0;
+}
+.chart-panel-wide {
+  grid-column: 1 / -1;
+}
+.chart-panel-head {
+  font-size: 0.98rem;
+  font-weight: 640;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+.donut-layout {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: 164px minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: center;
+}
+.donut-svg {
+  width: 164px;
+  height: 164px;
+  margin-inline: auto;
+}
+.chart-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.chart-legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+.chart-legend li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  align-self: center;
+}
+.legend-name {
+  color: var(--ink);
+  line-height: 1.35;
+}
+.legend-pct {
+  color: var(--muted);
+  min-width: 3.1rem;
+  text-align: right;
+}
+
+.fleet-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+}
+.fleet-panel-head p {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.fleet-svg-wrap {
+  margin-top: 0.85rem;
+  overflow-x: auto;
+}
+.fleet-svg {
+  width: 100%;
+  min-width: 520px;
+  max-height: 235px;
+  height: auto;
+}
+.fleet-milestones {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+.fleet-milestones dt {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 660;
+  color: var(--signal);
+}
+.fleet-milestones dd {
+  margin-top: 0.2rem;
+  font-size: 0.83rem;
+  color: var(--ink);
+}
+
 .budget-footnote {
   margin-top: 0.9rem;
   font-size: 0.82rem;
@@ -1809,8 +2129,7 @@ tr[data-status="FALSE_MATCH"] .status-tag {
 }
 .tranche-list li {
   padding: 1rem 1.15rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--bg);
 }
 .tranche-head {
@@ -1835,52 +2154,140 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   color: var(--muted);
 }
 
+/* Prospective Commercial & Logistics Partners (8 Companies) */
+.prospective-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.prospective-status {
+  padding: 5px 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.prospective-grid {
+  margin-top: clamp(1.75rem, 3.5vw, 2.4rem);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--ink);
+}
+.prospective-card {
+  padding: 1.3rem 1.2rem;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.prospective-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.company-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.prospective-index {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.prospective-title-block h3 {
+  font-size: 1.04rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.prospective-meta {
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+.prospective-fit {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.prospective-foot {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.prospective-module {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 620;
+  color: var(--signal);
+}
+
 .partners-block {
-  margin-top: clamp(2.5rem, 5vw, 3.75rem);
-  padding-top: clamp(2rem, 4vw, 2.75rem);
+  margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
+  padding-top: clamp(1.75rem, 3.5vw, 2.5rem);
   border-top: 1px solid var(--border);
 }
 .partners-head h3 {
-  font-size: clamp(1.2rem, 1.02rem + 0.6vw, 1.55rem);
+  font-size: clamp(1.15rem, 1rem + 0.45vw, 1.4rem);
   line-height: 1.2;
   letter-spacing: -0.02em;
   font-weight: 620;
 }
 .partners-head p {
-  margin-top: 0.5rem;
+  margin-top: 0.45rem;
   max-width: 68ch;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--muted);
 }
 .partners-grid {
-  margin-top: 1.35rem;
+  margin-top: 1.15rem;
   padding: 0;
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1px;
+  background: var(--border-strong);
+  border: 1px solid var(--border-strong);
 }
 .partner-card {
   padding: 1.1rem 1.15rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface);
 }
 .partner-sector {
   display: block;
-  font-size: 0.78rem;
-  font-weight: 560;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
   color: var(--signal);
 }
 .partner-card h4 {
   margin-top: 0.35rem;
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 640;
   letter-spacing: -0.01em;
 }
 .partner-card p {
-  margin-top: 0.4rem;
-  font-size: 0.88rem;
+  margin-top: 0.38rem;
+  font-size: 0.86rem;
   line-height: 1.48;
   color: var(--muted);
 }
@@ -1941,7 +2348,7 @@ tr[data-status="FALSE_MATCH"] .status-tag {
 
 /* Contact & Footer */
 .contact-band {
-  background: var(--surface);
+  background: var(--bg);
 }
 .contact-inner {
   display: flex;
@@ -2134,31 +2541,40 @@ dialog::backdrop {
 }
 
 /* Responsive */
-@media (max-width: 1060px) {
+@media (max-width: 1180px) {
   .header-cta,
   .header-github {
     display: none;
   }
+}
+
+@media (max-width: 1060px) {
   .instrument-body,
   .vision-grid,
   .tabpanel-inner,
   .roadmap-stage-panel,
   .film-grid,
-  .investors-grid {
+  .investors-grid,
+  .finance-charts-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .roadmap-tabs {
+  .roadmap-tabs,
+  .mesh-benefits {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .map-frame {
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
+  .tech-stack-grid,
+  .mesh-steps,
+  .prospective-grid,
   .team-grid,
   .partners-grid,
   .addons-grid,
   .qa-stats,
-  .budget-stats {
+  .budget-stats,
+  .fleet-milestones {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .pricing-grid,
@@ -2167,7 +2583,7 @@ dialog::backdrop {
   }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 960px) {
   .lang-switch button {
     min-height: 36px;
     min-width: 38px;
@@ -2197,11 +2613,18 @@ dialog::backdrop {
   .site-nav a:last-child {
     border-bottom: 0;
   }
+}
+
+@media (max-width: 780px) {
   .fact-strip,
   .ref-strip,
   .phone-grid,
-  .eu-space-grid,
-  .qa-grid {
+  .tech-stack-grid,
+  .mesh-steps,
+  .mesh-benefits,
+  .qa-grid,
+  .donut-layout,
+  .film-chapter-list {
     grid-template-columns: minmax(0, 1fr);
   }
   .roadmap-tabs {
@@ -2216,10 +2639,12 @@ dialog::backdrop {
 @media (max-width: 520px) {
   .team-grid,
   .roadmap-tabs,
+  .prospective-grid,
   .partners-grid,
   .addons-grid,
   .qa-stats,
-  .budget-stats {
+  .budget-stats,
+  .fleet-milestones {
     grid-template-columns: minmax(0, 1fr);
   }
   .route-switch {

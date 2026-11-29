@@ -1,0 +1,106 @@
+WEBVTT
+
+
+00:00:00.240 --> 00:00:10.408
+Aventyr helps emergency and utility crews navigate when
+mobile coverage drops, satellite positioning becomes
+unreliable, or a road is blocked.
+
+00:00:10.468 --> 00:00:14.896
+We’re building one system for the dispatcher and the
+crew in the field.
+
+00:00:16.240 --> 00:00:27.624
+It’s for emergency response teams, utility operators,
+heating networks, and humanitarian organizations that
+need to reach people and keep essential services
+running.
+
+00:00:30.240 --> 00:00:44.401
+Three layers collect evidence. Space provides the
+regional view. Air checks a specific road from above.
+Ground carries the route and camera into the vehicle.
+Aventyr Studio brings those inputs together for
+dispatch.
+
+00:00:48.240 --> 00:00:53.412
+Space combines satellite imagery, hazard maps, and
+official road reports.
+
+00:00:53.472 --> 00:00:57.055
+Copernicus products can show the footprint of a flood.
+
+00:00:57.115 --> 00:01:02.590
+The dispatcher checks which roads intersect it and how
+recent each observation is.
+
+00:01:05.240 --> 00:01:08.347
+Air narrows that picture to the road itself.
+
+00:01:08.407 --> 00:01:13.005
+A drone can check a bridge approach or inspect a
+suspected closure.
+
+00:01:13.065 --> 00:01:20.040
+The service can deliver annotated maps, new imagery, or
+a three-dimensional model when the job calls for it.
+
+00:01:23.240 --> 00:01:38.232
+Ground gives the crew an offline map and a saved route.
+In the target workflow, the phone samples its video feed
+automatically. It matches landmarks on the device to
+help estimate position when the satellite fix degrades.
+
+00:01:41.240 --> 00:01:44.581
+Studio is the planned workspace for dispatch.
+
+00:01:44.641 --> 00:01:55.450
+It links observations to road segments, shows the source
+and age of each alert, and gives the operator a way to
+compare routes before sending an update to the crew.
+
+00:01:58.240 --> 00:02:05.520
+For Air Live, we plan to send hazard pins and
+coordinates over a local mesh when cellular service
+drops.
+
+00:02:05.580 --> 00:02:10.556
+If the mesh also goes down, the crew still has the last
+downloaded route.
+
+00:02:12.240 --> 00:02:19.111
+The field pilot starts with three vehicles, dashcams,
+one mesh kit, and contracted aerial surveys.
+
+00:02:19.171 --> 00:02:24.083
+Fleets can subscribe to the software and order aerial
+surveys as needed.
+
+00:02:26.240 --> 00:02:28.283
+Here’s what runs today.
+
+00:02:28.343 --> 00:02:36.708
+The Berlin Android build opens an offline street map,
+calculates routes locally, and shows when satellite
+positioning degrades.
+
+00:02:37.240 --> 00:02:41.942
+The local recognizer can identify a landmark from a
+camera frame.
+
+00:02:42.002 --> 00:02:48.716
+The web demo uses real Berlin streets to compare a
+detour with two simulated road closures.
+
+00:02:50.240 --> 00:02:54.263
+Thirty-three Android and satellite positioning tests
+passed.
+
+00:02:54.323 --> 00:03:01.785
+In a separate desktop test, the recognizer matched six
+landmarks and rejected forty-one unrelated images.
+
+00:03:04.240 --> 00:03:11.689
+Explore the interactive demo, download the Android
+build, or talk to us about running a field pilot with
+your team.

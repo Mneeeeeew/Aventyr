@@ -1,7 +1,8 @@
 import '@fontsource-variable/ibm-plex-sans'
 import './style.css'
 import { berlinDispatches, berlinValidation, kotlinSnippet, links, maneuvers, messages, people, verdictCliSnippet } from './content.js'
-import ukrainianSubtitles from './subtitles-uk.vtt?raw'
+import englishFilmSubtitles from './subtitles-film-en.vtt?raw'
+import ukrainianFilmSubtitles from './subtitles-film-uk.vtt?raw'
 import { createRouteMap } from './map.js'
 
 const app = document.querySelector('#app')
@@ -15,7 +16,10 @@ let activeAirFrame = 1 // Default to Frame 05 (emergency bridge blockage)
 let lastProgress = 0.63
 let mapController = null
 
-const subtitlesUrl = URL.createObjectURL(new Blob([ukrainianSubtitles], { type: 'text/vtt' }))
+const filmSubtitles = Object.fromEntries(
+  Object.entries({ en: englishFilmSubtitles, uk: ukrainianFilmSubtitles })
+    .map(([language, captions]) => [language, URL.createObjectURL(new Blob([captions], { type: 'text/vtt' }))]),
+)
 const media = (name) => import.meta.env.BASE_URL + 'media/' + name
 
 function brandSvg() {
@@ -36,15 +40,181 @@ function formatUsd(n) {
 
 function euSpaceIconSvg(id) {
   if (id === 'galileo') {
-    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/><circle cx="18.2" cy="5.8" r="1.5" fill="currentColor"/></svg>`
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.75"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.5 2.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5"/><circle cx="18" cy="6" r="1.5" fill="currentColor"/></svg>`
   }
   if (id === 'sentinel') {
-    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9.5" y="5" width="5" height="5" rx="1"/><path d="M3 6.5h6.5M14.5 6.5H21M3 8.5h6.5M14.5 8.5H21"/><path d="M12 10v2.5M7 20l5-7.5L17 20"/><path d="M5 20h14"/></svg>`
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9.5" y="4.5" width="5" height="5"/><path d="M2.5 5.8h7M14.5 5.8h7M2.5 8.2h7M14.5 8.2h7"/><path d="M12 9.5v2.5M6.5 20.5 12 12l5.5 8.5"/><path d="M4.5 20.5h15"/></svg>`
   }
   if (id === 'egnos') {
-    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5a10.5 10.5 0 0 1 15 0"/><path d="M7.5 12.5a6.5 6.5 0 0 1 9 0"/><circle cx="12" cy="16.5" r="2" fill="currentColor"/><path d="M12 18.5V22M8.5 22h7"/></svg>`
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 9.2a11 11 0 0 1 15.6 0"/><path d="M7.4 12.4a6.5 6.5 0 0 1 9.2 0"/><circle cx="12" cy="16.2" r="1.8" fill="currentColor"/><path d="M12 18v3.5M8 21.5h8"/></svg>`
   }
-  return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.4 2.5 3.6 5.4 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.4-3.6-8.5s1.2-6 3.6-8.5Z"/></svg>`
+  return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75"/><path d="M3.5 9.5h17M3.5 14.5h17M12 3.25c2.5 2.4 3.8 5.4 3.8 8.75s-1.3 6.35-3.8 8.75c-2.5-2.4-3.8-5.4-3.8-8.75s1.3-6.35 3.8-8.75Z"/></svg>`
+}
+
+function meshSchematicSvg(s) {
+  return `
+    <svg class="mesh-svg" viewBox="0 0 1096 312" role="img" aria-labelledby="mesh-svg-title">
+      <title id="mesh-svg-title">${s.title}</title>
+      <rect x="0" y="0" width="1096" height="312" fill="#ffffff"/>
+      <rect x="0" y="0" width="1096" height="40" fill="#f2f4f3"/>
+      <line x1="0" y1="40" x2="1096" y2="40" stroke="#d5ddd9" stroke-width="1"/>
+
+      <circle cx="24" cy="20" r="4.5" fill="#b83227"/>
+      <text x="36" y="24" font-size="11.5" font-weight="600" fill="#111614">${s.topOffline}</text>
+
+      <circle cx="424" cy="20" r="4.5" fill="#a65e00"/>
+      <text x="436" y="24" font-size="11.5" font-weight="600" fill="#111614">${s.topGnss}</text>
+
+      <circle cx="754" cy="20" r="4.5" fill="#0d6e42"/>
+      <text x="766" y="24" font-size="11.5" font-weight="600" fill="#0d6e42">${s.topMesh}</text>
+
+      <!-- Node 01: Drone -->
+      <rect x="20" y="66" width="232" height="148" fill="#ffffff" stroke="#b6c2bc" stroke-width="1"/>
+      <rect x="20" y="66" width="232" height="3" fill="#111614"/>
+      <text x="34" y="88" font-size="10.5" font-family="monospace" font-weight="700" fill="#4b5852">${s.n1Code}</text>
+      <g stroke="#111614" stroke-width="1.6" fill="none" transform="translate(206, 76)">
+        <line x1="4" y1="4" x2="22" y2="22"/><line x1="22" y1="4" x2="4" y2="22"/>
+        <circle cx="4" cy="4" r="3.2"/><circle cx="22" cy="4" r="3.2"/>
+        <circle cx="4" cy="22" r="3.2"/><circle cx="22" cy="22" r="3.2"/>
+        <rect x="9.5" y="9.5" width="7" height="7" fill="#ffffff"/>
+      </g>
+      <text x="34" y="132" font-size="12.5" font-weight="700" fill="#111614">${s.n1Title}</text>
+      <text x="34" y="153" font-size="11.2" fill="#4b5852">${s.n1Sub}</text>
+      <rect x="34" y="172" width="204" height="26" fill="#f2f4f3" stroke="#d5ddd9"/>
+      <text x="44" y="189" font-size="10.8" font-family="monospace" font-weight="600" fill="#0d6e42">${s.link1}</text>
+
+      <!-- Scan cone to ground hazard -->
+      <line x1="100" y1="214" x2="66" y2="248" stroke="#b83227" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <line x1="172" y1="214" x2="206" y2="248" stroke="#b83227" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <rect x="20" y="248" width="232" height="44" fill="#fcecea" stroke="#b83227" stroke-width="1"/>
+      <text x="136" y="274" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#b83227">${s.hazardTag}</text>
+
+      <!-- Link 1 -> 2 -->
+      <line x1="252" y1="140" x2="284" y2="140" stroke="#0d6e42" stroke-width="2"/>
+      <polygon points="288,140 280,135 280,145" fill="#0d6e42"/>
+      <path d="M262 124 a10 10 0 0 1 14 0 M259 119 a15 15 0 0 1 20 0" fill="none" stroke="#0d6e42" stroke-width="1.4" stroke-linecap="round"/>
+
+      <!-- Node 02: Lead Crew Vehicle -->
+      <rect x="290" y="66" width="232" height="148" fill="#ffffff" stroke="#b6c2bc" stroke-width="1"/>
+      <rect x="290" y="66" width="232" height="3" fill="#0d6e42"/>
+      <text x="304" y="88" font-size="10.5" font-family="monospace" font-weight="700" fill="#0d6e42">${s.n2Code}</text>
+      <g stroke="#111614" stroke-width="1.5" fill="none" transform="translate(476, 78)">
+        <rect x="2" y="9" width="22" height="9"/><path d="M16 9l4-5h4v5"/>
+        <circle cx="7" cy="20" r="2.5"/><circle cx="19" cy="20" r="2.5"/>
+        <line x1="10" y1="9" x2="10" y2="2"/><circle cx="10" cy="2" r="1.5" fill="#0d6e42" stroke="none"/>
+      </g>
+      <text x="304" y="132" font-size="12.5" font-weight="700" fill="#111614">${s.n2Title}</text>
+      <text x="304" y="153" font-size="11.2" fill="#4b5852">${s.n2Sub}</text>
+      <rect x="304" y="172" width="204" height="26" fill="#e8f3ed" stroke="#b8d9c7"/>
+      <text x="314" y="189" font-size="10.8" font-family="monospace" font-weight="600" fill="#0d6e42">P2P RX/TX · &lt; 1 s · 0 KB/s</text>
+
+      <!-- Link 2 -> 3 -->
+      <line x1="522" y1="140" x2="554" y2="140" stroke="#0d6e42" stroke-width="2" stroke-dasharray="5 3"/>
+      <polygon points="558,140 550,135 550,145" fill="#0d6e42"/>
+      <path d="M532 124 a10 10 0 0 1 14 0 M529 119 a15 15 0 0 1 20 0" fill="none" stroke="#0d6e42" stroke-width="1.4" stroke-linecap="round"/>
+
+      <!-- Node 03: Relay Vehicle & Studio -->
+      <rect x="560" y="66" width="232" height="148" fill="#ffffff" stroke="#b6c2bc" stroke-width="1"/>
+      <rect x="560" y="66" width="232" height="3" fill="#0d6e42"/>
+      <text x="574" y="88" font-size="10.5" font-family="monospace" font-weight="700" fill="#0d6e42">${s.n3Code}</text>
+      <g stroke="#111614" stroke-width="1.5" fill="none" transform="translate(748, 78)">
+        <path d="M5 20L12 5l7 15M7.5 15h9"/><circle cx="12" cy="4" r="2" fill="#0d6e42" stroke="none"/>
+      </g>
+      <text x="574" y="132" font-size="12.5" font-weight="700" fill="#111614">${s.n3Title}</text>
+      <text x="574" y="153" font-size="11.2" fill="#4b5852">${s.n3Sub}</text>
+      <rect x="574" y="172" width="204" height="26" fill="#f2f4f3" stroke="#d5ddd9"/>
+      <text x="584" y="189" font-size="10.8" font-family="monospace" font-weight="600" fill="#111614">V2V MESH HOP · STUDIO SYNC</text>
+
+      <!-- Link 3 -> 4 -->
+      <line x1="792" y1="140" x2="824" y2="140" stroke="#111614" stroke-width="2"/>
+      <polygon points="828,140 820,135 820,145" fill="#111614"/>
+
+      <!-- Node 04: In-Cab Reroute -->
+      <rect x="830" y="66" width="246" height="148" fill="#f2f4f3" stroke="#111614" stroke-width="1.4"/>
+      <rect x="830" y="66" width="246" height="3" fill="#111614"/>
+      <text x="844" y="88" font-size="10.5" font-family="monospace" font-weight="700" fill="#111614">${s.n4Code}</text>
+      <text x="844" y="132" font-size="12.5" font-weight="700" fill="#111614">${s.n4Title}</text>
+      <text x="844" y="153" font-size="11.2" fill="#4b5852">${s.n4Sub}</text>
+      <rect x="844" y="172" width="218" height="26" fill="#ffffff" stroke="#0d6e42"/>
+      <text x="854" y="189" font-size="10.8" font-family="monospace" font-weight="700" fill="#0d6e42">R2 AVOID → R1 CLEAR ✓</text>
+
+      <!-- Bottom multi-hop relay strip -->
+      <rect x="290" y="248" width="786" height="44" fill="#f2f4f3" stroke="#d5ddd9" stroke-width="1"/>
+      <line x1="406" y1="214" x2="406" y2="248" stroke="#0d6e42" stroke-width="1.4"/>
+      <line x1="676" y1="214" x2="676" y2="248" stroke="#0d6e42" stroke-width="1.4"/>
+      <line x1="953" y1="214" x2="953" y2="248" stroke="#111614" stroke-width="1.4"/>
+      <text x="683" y="274" text-anchor="middle" font-size="11.5" font-family="monospace" font-weight="600" fill="#111614">${s.link2}  ·  DINOv2 + Qwen3.5</text>
+    </svg>
+  `
+}
+
+function donutChartSvg(id, alt, centerTop, centerSub, slices) {
+  const r = 64
+  const c = 2 * Math.PI * r
+  const gap = 2.2
+  let offset = 0
+  const arcs = slices.map((slice) => {
+    const seg = Math.max(0, (slice.pct / 100) * c - gap)
+    const dashArray = `${seg.toFixed(2)} ${(c - seg).toFixed(2)}`
+    const dashOffset = (-offset).toFixed(2)
+    offset += (slice.pct / 100) * c
+    return `<circle cx="88" cy="88" r="${r}" fill="none" stroke="${slice.color}" stroke-width="20" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 88 88)"/>`
+  }).join('')
+
+  return `
+    <svg class="donut-svg" viewBox="0 0 176 176" width="176" height="176" role="img" aria-labelledby="${id}">
+      <title id="${id}">${alt}</title>
+      <circle cx="88" cy="88" r="${r}" fill="none" stroke="#e7ece9" stroke-width="20"/>
+      ${arcs}
+      <text x="88" y="85" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#111614">${centerTop}</text>
+      <text x="88" y="103" text-anchor="middle" font-size="10.5" fill="#4b5852">${centerSub}</text>
+    </svg>
+  `
+}
+
+function fleetChartSvg(fc, isEn) {
+  const vehicles = [0, 0, 0, 0, 20, 30, 40, 55, 70, 90, 110, 135, 160]
+  const maxVal = 180
+  const x0 = 42
+  const y0 = 176
+  const plotH = 142
+  const colW = 26
+  const stepX = 38.5
+  const yOf = (v) => +(y0 - (v / maxVal) * plotH).toFixed(1)
+  const yBreak = yOf(47)
+  const mPrefix = isEn ? 'M' : 'М'
+
+  const gridLines = [0, 50, 100, 150].map((g) => {
+    const yg = yOf(g)
+    return `
+      <line x1="${x0 - 4}" y1="${yg}" x2="546" y2="${yg}" stroke="#e4eae7" stroke-width="1"/>
+      <text x="${x0 - 8}" y="${yg + 3.5}" text-anchor="end" font-family="monospace" font-size="10" fill="#4b5852">${g}</text>
+    `
+  }).join('')
+
+  const bars = vehicles.map((v, i) => {
+    const x = +(x0 + 8 + i * stepX).toFixed(1)
+    const h = v === 0 ? 3 : Math.max(4, +((v / maxVal) * plotH).toFixed(1))
+    const y = v === 0 ? y0 - 3 : +(y0 - h).toFixed(1)
+    const fill = v === 0 ? '#d5ddd9' : v >= 47 ? '#0d6e42' : '#7a8a82'
+    return `
+      <rect x="${x}" y="${y}" width="${colW}" height="${h}" fill="${fill}"/>
+      ${v > 0 ? `<rect x="${+(x + 3).toFixed(1)}" y="${+(y - 14).toFixed(1)}" width="${colW - 6}" height="11" fill="#ffffff"/><text x="${+(x + colW / 2).toFixed(1)}" y="${+(y - 5).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="${v >= 47 ? '#0d6e42' : '#4b5852'}">${v}</text>` : ''}
+      <text x="${+(x + colW / 2).toFixed(1)}" y="${y0 + 16}" text-anchor="middle" font-family="monospace" font-size="10" fill="#4b5852">${mPrefix}${i}</text>
+    `
+  }).join('')
+
+  return `
+    <svg class="fleet-svg" viewBox="0 0 556 204" role="img" aria-labelledby="fleet-chart-title">
+      <title id="fleet-chart-title">${fc.fleetAlt}</title>
+      ${gridLines}
+      <line x1="${x0 - 4}" y1="${yBreak}" x2="546" y2="${yBreak}" stroke="#a65e00" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <rect x="${x0 + 4}" y="${+(yBreak - 20).toFixed(1)}" width="248" height="16" fill="#ffffff"/>
+      <text x="${x0 + 8}" y="${+(yBreak - 8).toFixed(1)}" font-family="monospace" font-size="10" font-weight="700" fill="#a65e00">${fc.breakevenLabel}</text>
+      ${bars}
+      <line x1="${x0 - 4}" y1="${y0}" x2="546" y2="${y0}" stroke="#111614" stroke-width="1"/>
+    </svg>
+  `
 }
 
 function layerIconSvg(kind) {
@@ -327,23 +497,45 @@ function render() {
             <p>${m.euSpaceLead}</p>
           </header>
 
-          <ul class="eu-space-grid" role="list">
-            ${m.euSpaceCards.map((item) => `
-              <li class="eu-space-card">
-                <div class="eu-space-head">
-                  <div class="eu-space-title-wrap">
-                    <span class="eu-icon-box" data-tone="${item.tone}">${euSpaceIconSvg(item.id)}</span>
-                    <h3>${item.name}</h3>
+          <div class="tech-stack-frame">
+            <div class="tech-stack-bar">
+              <span class="tech-stack-label">${m.euSpaceSpecLabel}</span>
+              <div class="tech-stack-legend" aria-hidden="true">
+                <span><i class="status-dot" data-tone="active"></i>${m.euSpaceLegendActive}</span>
+                <span><i class="status-dot" data-tone="planned"></i>${m.euSpaceLegendPlanned}</span>
+              </div>
+            </div>
+
+            <ul class="tech-stack-grid" role="list">
+              ${m.euSpaceCards.map((item) => `
+                <li class="eu-space-card">
+                  <div class="tech-col-top">
+                    <span class="tech-col-code" translate="no">${item.code}</span>
+                    <span class="tech-col-icon">${euSpaceIconSvg(item.id)}</span>
                   </div>
-                  <span class="eu-space-badge" data-tone="${item.tone}">${item.badge}</span>
-                </div>
-                <p>${item.body}</p>
-                <div class="eu-card-links">
-                  <a class="text-link" href="${links.cassiniTools}" target="_blank" rel="noopener">${m.euSpaceCassiniLabel}</a>
-                  <a class="text-link link-muted" href="${links[item.linkKey]}" target="_blank" rel="noopener">${m.euSpaceLinkLabel}</a>
-                </div>
-              </li>`).join('')}
-          </ul>
+                  <h3>${item.name}</h3>
+                  <p class="tech-col-role">${item.role}</p>
+                  <dl class="tech-col-specs">
+                    <div>
+                      <dt>${m.euSpaceColLayer}</dt>
+                      <dd translate="no">${item.layer}</dd>
+                    </div>
+                    <div>
+                      <dt>${m.euSpaceColStatus}</dt>
+                      <dd class="tech-status-dd" data-tone="${item.tone}">
+                        <i class="status-dot" data-tone="${item.tone}" aria-hidden="true"></i>
+                        <span>${item.badge}</span>
+                      </dd>
+                    </div>
+                  </dl>
+                  <p class="tech-col-body">${item.body}</p>
+                  <div class="eu-card-links">
+                    <a class="text-link" href="${links.cassiniTools}" target="_blank" rel="noopener">${m.euSpaceCassiniLabel}</a>
+                    <a class="text-link link-muted" href="${links[item.linkKey]}" target="_blank" rel="noopener">${m.euSpaceLinkLabel}</a>
+                  </div>
+                </li>`).join('')}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -395,7 +587,41 @@ function render() {
             <p>${m.airLead}</p>
           </header>
 
+          <div class="mesh-blueprint" id="mesh-demo">
+            <div class="mesh-head">
+              <h3>${m.meshHeading}</h3>
+              <p>${m.meshLead}</p>
+            </div>
+
+            <figure class="mesh-figure">
+              <div class="mesh-svg-wrap">
+                ${meshSchematicSvg(m.meshSvg)}
+              </div>
+              <figcaption>${m.meshFigCaption}</figcaption>
+            </figure>
+
+            <ol class="mesh-steps" role="list">
+              ${m.meshSteps.map(([title, desc]) => `
+                <li class="mesh-step-item">
+                  <strong>${title}</strong>
+                  <p>${desc}</p>
+                </li>`).join('')}
+            </ol>
+
+            <div class="mesh-why">
+              <h4>${m.meshWhyHeading}</h4>
+              <div class="mesh-benefits">
+                ${m.meshBenefits.map(([title, desc]) => `
+                  <div class="mesh-benefit">
+                    <strong>${title}</strong>
+                    <p>${desc}</p>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+
           <div class="air-viewer">
+            <h3 class="air-viewer-heading">${m.airViewerHeading}</h3>
             <div class="air-controls" role="group" aria-label="${m.airSelectLabel}">
               ${m.airFrames.map((f, i) => `
                 <button type="button" data-air="${i}" aria-pressed="${activeAirFrame === i}">${f.label}</button>`).join('')}
@@ -424,7 +650,7 @@ function render() {
               <li class="qa-card">
                 <div class="qa-card-head">
                   <h3>${card.title}</h3>
-                  <span class="qa-badge">${card.status}</span>
+                  <span class="qa-badge"><i class="status-dot" data-tone="active" aria-hidden="true"></i>${card.status}</span>
                 </div>
                 <p>${card.body}</p>
                 <p class="qa-note">${card.note}</p>
@@ -441,11 +667,21 @@ function render() {
             <div class="film-actions">
               <button type="button" class="btn btn-ink" data-film>${playIconSvg()} ${m.filmWatchBtn}</button>
             </div>
+            <div class="film-chapters" role="group" aria-label="${m.filmChaptersLabel}">
+              <span class="film-chapters-label">${m.filmChaptersLabel}</span>
+              <div class="film-chapter-list">
+                ${m.filmChapters.map(([sec, ts, label]) => `
+                  <button type="button" class="film-chapter-btn" data-film-time="${sec}">
+                    <span class="mono-num" translate="no">${ts}</span>
+                    <span>${label}</span>
+                  </button>`).join('')}
+              </div>
+            </div>
             <p class="cassini-note">${m.cassiniText} <a class="text-link" href="${links.cassini}" target="_blank" rel="noopener">${m.cassiniLink}</a>.</p>
           </div>
           <button type="button" class="film-poster-btn" data-film aria-label="${m.filmWatchBtn}">
-            <img src="${media('banner.jpg')}" alt="" loading="lazy" width="1280" height="720">
-            <span class="film-play-badge" aria-hidden="true">${playIconSvg()} 2:00</span>
+            <img src="${media('film.jpg')}" alt="" loading="lazy" width="1280" height="720">
+            <span class="film-play-badge" aria-hidden="true">${playIconSvg()} 3:20 · 1080p</span>
           </button>
         </div>
       </section>
@@ -592,6 +828,53 @@ function render() {
             ${m.budgetStats.map(([val, label]) => `<div><dt>${val}</dt><dd>${label}</dd></div>`).join('')}
           </dl>
 
+          <div class="finance-charts-grid">
+            <figure class="chart-panel">
+              <figcaption class="chart-panel-head">${m.financeCharts.budgetTitle}</figcaption>
+              <div class="donut-layout">
+                ${donutChartSvg('budget-donut-title', m.financeCharts.budgetAlt, m.financeCharts.budgetCenterTop, m.financeCharts.budgetCenterSub, m.financeCharts.budgetSlices)}
+                <ul class="chart-legend" role="list">
+                  ${m.financeCharts.budgetSlices.map((s) => `
+                    <li>
+                      <span class="legend-swatch" style="background:${s.color}" aria-hidden="true"></span>
+                      <span class="legend-name">${s.label}</span>
+                      <strong class="mono-num" translate="no">${s.amount}</strong>
+                      <span class="legend-pct mono-num" translate="no">${s.pct.toFixed(1)}%</span>
+                    </li>`).join('')}
+                </ul>
+              </div>
+            </figure>
+
+            <figure class="chart-panel">
+              <figcaption class="chart-panel-head">${m.financeCharts.unitTitle}</figcaption>
+              <div class="donut-layout">
+                ${donutChartSvg('unit-donut-title', m.financeCharts.unitAlt, m.financeCharts.unitCenterTop, m.financeCharts.unitCenterSub, m.financeCharts.unitSlices)}
+                <ul class="chart-legend" role="list">
+                  ${m.financeCharts.unitSlices.map((s) => `
+                    <li>
+                      <span class="legend-swatch" style="background:${s.color}" aria-hidden="true"></span>
+                      <span class="legend-name">${s.label}</span>
+                      <strong class="mono-num" translate="no">${s.amount}</strong>
+                      <span class="legend-pct mono-num" translate="no">${s.pct.toFixed(1)}%</span>
+                    </li>`).join('')}
+                </ul>
+              </div>
+            </figure>
+
+            <figure class="chart-panel chart-panel-wide">
+              <div class="fleet-panel-head">
+                <figcaption class="chart-panel-head">${m.financeCharts.fleetTitle}</figcaption>
+                <p>${m.financeCharts.fleetSub}</p>
+              </div>
+              <div class="fleet-svg-wrap">
+                ${fleetChartSvg(m.financeCharts, locale === 'en')}
+              </div>
+              <dl class="fleet-milestones">
+                ${m.financeCharts.fleetMilestones.map(([k, v]) => `<div><dt translate="no">${k}</dt><dd>${v}</dd></div>`).join('')}
+              </dl>
+            </figure>
+          </div>
+
           <div class="investors-grid">
             <div class="economics-col">
               <h3>${m.economicsHeading}</h3>
@@ -616,8 +899,38 @@ function render() {
               <p class="budget-footnote">${m.budgetFootnote}</p>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="partners-block" id="partners">
+      <section class="section-band deferred-section" id="partners">
+        <div class="container">
+          <div class="prospective-head">
+            <header class="section-head">
+              <h2>${m.prospectiveTitle}</h2>
+              <p>${m.prospectiveLead}</p>
+            </header>
+            <p class="prospective-status">${m.prospectiveDisclaimer}</p>
+          </div>
+
+          <ul class="prospective-grid" role="list">
+            ${m.prospectiveCompanies.map((comp, idx) => `
+              <li class="prospective-card">
+                <div class="prospective-card-top">
+                  <span class="company-mark" translate="no">${comp.mark}</span>
+                  <span class="prospective-index mono-num" translate="no">0${idx + 1}</span>
+                </div>
+                <div class="prospective-title-block">
+                  <h3>${comp.name}</h3>
+                  <p class="prospective-meta"><span>${comp.region}</span> · <span>${comp.sector}</span></p>
+                </div>
+                <p class="prospective-fit">${comp.fit}</p>
+                <div class="prospective-foot">
+                  <span class="prospective-module" translate="no">${comp.module}</span>
+                </div>
+              </li>`).join('')}
+          </ul>
+
+          <div class="partners-block">
             <div class="partners-head">
               <h3>${m.partnersHeading}</h3>
               <p>${m.partnersNote}</p>
@@ -634,7 +947,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band deferred-section" id="team">
+      <section class="section-band band-surface deferred-section" id="team">
         <div class="container">
           <header class="section-head">
             <h2>${m.teamTitle}</h2>
@@ -654,7 +967,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band band-surface contact-band" id="contact">
+      <section class="section-band contact-band" id="contact">
         <div class="container contact-inner">
           <div>
             <h2>${m.contactTitle}</h2>
@@ -682,9 +995,10 @@ function render() {
     <dialog class="modal-dialog video-dialog" id="video-dialog" closedby="any" aria-labelledby="video-dialog-title">
       <h1 id="video-dialog-title" class="sr-only">${m.videoDialogTitle}</h1>
       <button type="button" class="modal-close" aria-label="${m.close}" data-close>×</button>
-      <video controls playsinline preload="none" width="1280" height="720" poster="${media('film.jpg')}">
+      <video controls loading="lazy" playsinline preload="none" width="1920" height="1080" poster="${media('film.jpg')}">
         <source src="${media('aventyr.mp4')}" type="video/mp4">
-        <track kind="subtitles" srclang="uk" label="${m.filmCaptions}" src="${subtitlesUrl}" ${locale === 'uk' ? 'default' : ''}>
+        <track kind="captions" srclang="en" label="English" src="${filmSubtitles.en}" ${locale === 'en' ? 'default' : ''}>
+        <track kind="subtitles" srclang="uk" label="Українська" src="${filmSubtitles.uk}" ${locale === 'uk' ? 'default' : ''}>
       </video>
     </dialog>
 
@@ -1041,10 +1355,27 @@ app.addEventListener('click', (event) => {
     return
   }
 
-  if (target.hasAttribute('data-film')) {
+  if (target.hasAttribute('data-film') || target.dataset.filmTime !== undefined) {
     const dlg = app.querySelector('#video-dialog')
+    const video = dlg.querySelector('video')
+    const startSec = target.dataset.filmTime !== undefined ? Number(target.dataset.filmTime) : null
     dlg.showModal()
-    dlg.querySelector('video')?.play().catch(() => {})
+    if (video) {
+      for (const track of video.textTracks) {
+        track.mode = track.language === locale ? 'showing' : 'disabled'
+      }
+      const seekAndPlay = () => {
+        if (startSec !== null) video.currentTime = startSec
+        video.play().catch(() => {})
+      }
+      if (video.readyState === 0) {
+        video.load()
+        if (startSec !== null) video.addEventListener('loadedmetadata', seekAndPlay, { once: true })
+        else video.play().catch(() => {})
+      } else {
+        seekAndPlay()
+      }
+    }
     return
   }
 
@@ -1114,5 +1445,5 @@ render()
 window.addEventListener('pagehide', ({ persisted }) => {
   if (persisted) return
   mapController?.dispose()
-  URL.revokeObjectURL(subtitlesUrl)
+  Object.values(filmSubtitles).forEach((url) => URL.revokeObjectURL(url))
 })
