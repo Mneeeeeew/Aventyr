@@ -1,0 +1,7 @@
+- `[ ]` Update Design System Colors & Typography (Color.kt, Theme.kt, Type.kt)
+- `[ ]` Implement Main Navigation & Bottom Bar (`MainNavigation.kt`, update `MainActivity.kt`)
+- `[ ]` Refine Map Screen (`MapScreen.kt`)
+- `[ ]` Implement Search Screen & ViewModel (`SearchScreen.kt`, `SearchViewModel.kt`)
+- `[ ]` Implement Routes & Navigation Screen & ViewModel (`RoutesScreen.kt`, `RoutesViewModel.kt`)
+- `[ ]` Implement Settings & GNSS/Sensor Monitoring Screen (`SettingsScreen.kt`)
+- `[ ]` Build and verify all tests and app functionality
