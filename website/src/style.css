@@ -794,6 +794,71 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   color: var(--muted);
 }
 
+/* Real Android App Screenshots Showcase */
+.app-showcase {
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+  padding-top: clamp(2rem, 4vw, 2.75rem);
+  border-top: 1px solid var(--border);
+}
+.app-showcase-head h3 {
+  font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 620;
+}
+.app-showcase-head p {
+  margin-top: 0.5rem;
+  max-width: 66ch;
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.phone-grid {
+  margin-top: 1.6rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  align-items: start;
+}
+.phone-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: left;
+}
+.phone-bezel {
+  width: 100%;
+  max-width: 280px;
+  padding: 7px;
+  border-radius: 26px;
+  background: #17201c;
+  border: 1px solid var(--ink);
+}
+.phone-bezel img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 540 / 1057;
+  object-fit: cover;
+  border-radius: 19px;
+  background: var(--surface);
+  display: block;
+}
+.phone-card figcaption {
+  margin-top: 0.9rem;
+  width: 100%;
+  max-width: 280px;
+  display: grid;
+  gap: 0.25rem;
+}
+.phone-card figcaption strong {
+  font-size: 0.96rem;
+  font-weight: 640;
+}
+.phone-card figcaption span {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
 /* Route Verdict & Sensor Tabs */
 .verdict-tabs-wrap {
   margin-top: clamp(2rem, 3.5vw, 2.75rem);
@@ -911,7 +976,28 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 0.75rem;
+  gap: 0.65rem 0.75rem;
+}
+.eu-space-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.eu-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--signal-tint);
+  color: var(--signal);
+  border: 1px solid #c3dfd0;
+}
+.eu-icon-box[data-tone="planned"] {
+  background: var(--warn-tint);
+  color: var(--warn);
+  border-color: #e4c694;
 }
 .eu-space-head h3 {
   font-size: 1.1rem;
@@ -935,10 +1021,22 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   line-height: 1.55;
   color: var(--muted);
 }
-.eu-space-card .text-link {
+.eu-card-links {
   margin-top: auto;
-  align-self: flex-start;
+  padding-top: 0.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.2rem;
+}
+.eu-card-links .text-link {
   font-size: 0.86rem;
+}
+.eu-card-links .link-muted {
+  color: var(--muted);
+}
+.eu-card-links .link-muted:hover {
+  color: var(--ink);
 }
 
 /* Open-Source Incident News Wire */
@@ -1215,48 +1313,189 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   font-variant-numeric: tabular-nums;
 }
 
-/* Roadmap (standalone band) */
-.roadmap-steps {
+/* Interactive 5-Stage Roadmap */
+.roadmap-interactive {
   margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
-  padding: 0;
-  list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.1rem;
 }
-.roadmap-step {
-  padding: 1.15rem 1.2rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  border-top: 2px solid var(--border-strong);
-  background: var(--bg);
+.roadmap-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
 }
-.roadmap-step[data-current="true"] {
-  border-top-color: var(--signal);
-}
-.roadmap-meta {
+.roadmap-tabs [role="tab"] {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
   gap: 0.2rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
-.roadmap-meta strong {
-  font-size: 1rem;
+.roadmap-tabs [role="tab"]:hover {
+  border-color: var(--ink);
+}
+.roadmap-tabs [role="tab"][aria-selected="true"] {
+  border-color: var(--ink);
+  border-top-color: var(--signal);
+  background: var(--ink);
+  color: var(--bg);
+}
+.rm-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.roadmap-tabs [role="tab"][aria-selected="true"] .rm-step-num {
+  color: #a4b8ad;
+}
+.roadmap-tabs [role="tab"] strong {
+  font-size: 0.95rem;
   font-weight: 640;
 }
-.roadmap-meta span {
+.rm-step-short {
+  font-size: 0.78rem;
+  font-weight: 540;
+  color: var(--signal);
+}
+.roadmap-tabs [role="tab"][aria-selected="true"] .rm-step-short {
+  color: #8ee0b5;
+}
+
+.roadmap-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+}
+.roadmap-stage-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: clamp(1.35rem, 3vw, 2rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.7fr);
+  gap: clamp(1.25rem, 3.5vw, 2.5rem);
+  align-items: start;
+}
+.roadmap-stage-panel[hidden="until-found"] {
+  pointer-events: none;
+  padding: 0;
+}
+.roadmap-panel-main,
+.roadmap-panel-outcome {
+  min-width: 0;
+}
+.roadmap-panel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.roadmap-period-pill {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 620;
+  background: var(--ink);
+  color: var(--bg);
+}
+.roadmap-short-tag {
   font-size: 0.82rem;
-  font-weight: 580;
+  font-weight: 600;
+  color: var(--signal);
+}
+.roadmap-panel-main h3 {
+  margin-top: 0.75rem;
+  font-size: clamp(1.2rem, 1.02rem + 0.55vw, 1.55rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 620;
+}
+.roadmap-panel-summary {
+  margin-top: 0.6rem;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 66ch;
+}
+.roadmap-panel-main h4 {
+  margin-top: 1.25rem;
+  font-size: 0.88rem;
+  font-weight: 640;
+  color: var(--ink);
+}
+.roadmap-upgrades {
+  margin-top: 0.6rem;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.roadmap-upgrades li::marker {
+  color: var(--signal);
+}
+.roadmap-panel-outcome {
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid #c3dfd0;
+  background: var(--signal-tint);
+}
+.roadmap-panel-outcome h4 {
+  font-size: 0.84rem;
+  font-weight: 640;
+  color: var(--signal);
+}
+.roadmap-panel-outcome p {
+  margin-top: 0.45rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* Real Budget Headline Strip & Investors */
+.budget-stats {
+  margin-top: clamp(1.75rem, 3.5vw, 2.4rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.budget-stats > div {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.budget-stats dt {
+  font-family: var(--font-mono);
+  font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.55rem);
+  font-weight: 660;
   color: var(--signal);
   font-variant-numeric: tabular-nums;
 }
-.roadmap-step p {
-  margin-top: 0.65rem;
-  font-size: 0.9rem;
+.budget-stats dd {
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.budget-footnote {
+  margin-top: 0.9rem;
+  font-size: 0.82rem;
   line-height: 1.5;
   color: var(--muted);
 }
 
-/* Investors, Tranches & Potential Partners */
 .investors-grid {
   margin-top: clamp(2rem, 4vw, 2.75rem);
   display: grid;
@@ -1636,18 +1875,22 @@ dialog::backdrop {
   .instrument-body,
   .vision-grid,
   .tabpanel-inner,
+  .roadmap-stage-panel,
   .film-grid,
   .investors-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .roadmap-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .map-frame {
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
   .team-grid,
-  .roadmap-steps,
   .partners-grid,
-  .qa-stats {
+  .qa-stats,
+  .budget-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1684,9 +1927,13 @@ dialog::backdrop {
   }
   .fact-strip,
   .ref-strip,
+  .phone-grid,
   .eu-space-grid,
   .qa-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .roadmap-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .playback-bar {
     max-width: none;
@@ -1696,9 +1943,10 @@ dialog::backdrop {
 
 @media (max-width: 520px) {
   .team-grid,
-  .roadmap-steps,
+  .roadmap-tabs,
   .partners-grid,
-  .qa-stats {
+  .qa-stats,
+  .budget-stats {
     grid-template-columns: minmax(0, 1fr);
   }
   .route-switch {

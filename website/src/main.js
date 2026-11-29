@@ -8,6 +8,7 @@ const app = document.querySelector('#app')
 let locale = new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : 'uk'
 let activeRoute = 0
 let activeVerdictTab = 0
+let activeRoadmapStage = 0
 let activeDispatchFilter = 'all'
 let activeAirFrame = 1 // Default to Frame 05 (emergency bridge blockage)
 let lastProgress = 0.63
@@ -22,6 +23,19 @@ function brandSvg() {
 
 function playIconSvg() {
   return `<svg class="ui-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.75 13 8l-9 5.25V2.75Z"/></svg>`
+}
+
+function euSpaceIconSvg(id) {
+  if (id === 'galileo') {
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/><circle cx="18.2" cy="5.8" r="1.5" fill="currentColor"/></svg>`
+  }
+  if (id === 'sentinel') {
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9.5" y="5" width="5" height="5" rx="1"/><path d="M3 6.5h6.5M14.5 6.5H21M3 8.5h6.5M14.5 8.5H21"/><path d="M12 10v2.5M7 20l5-7.5L17 20"/><path d="M5 20h14"/></svg>`
+  }
+  if (id === 'egnos') {
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5a10.5 10.5 0 0 1 15 0"/><path d="M7.5 12.5a6.5 6.5 0 0 1 9 0"/><circle cx="12" cy="16.5" r="2" fill="currentColor"/><path d="M12 18.5V22M8.5 22h7"/></svg>`
+  }
+  return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.4 2.5 3.6 5.4 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.4-3.6-8.5s1.2-6 3.6-8.5Z"/></svg>`
 }
 
 function layerIconSvg(kind) {
@@ -229,6 +243,25 @@ function render() {
               <p class="table-note">${m.visionTableNote}</p>
             </div>
           </div>
+
+          <div class="app-showcase" id="app-preview">
+            <div class="app-showcase-head">
+              <h3>${m.appDemoHeading}</h3>
+              <p>${m.appDemoLead}</p>
+            </div>
+            <div class="phone-grid">
+              ${m.appScreens.map((scr) => `
+                <figure class="phone-card">
+                  <div class="phone-bezel">
+                    <img src="${media(scr.file)}" alt="${scr.title}" loading="lazy" width="540" height="1057">
+                  </div>
+                  <figcaption>
+                    <strong>${scr.title}</strong>
+                    <span>${scr.caption}</span>
+                  </figcaption>
+                </figure>`).join('')}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -289,11 +322,17 @@ function render() {
             ${m.euSpaceCards.map((item) => `
               <li class="eu-space-card">
                 <div class="eu-space-head">
-                  <h3>${item.name}</h3>
+                  <div class="eu-space-title-wrap">
+                    <span class="eu-icon-box" data-tone="${item.tone}">${euSpaceIconSvg(item.id)}</span>
+                    <h3>${item.name}</h3>
+                  </div>
                   <span class="eu-space-badge" data-tone="${item.tone}">${item.badge}</span>
                 </div>
                 <p>${item.body}</p>
-                <a class="text-link" href="${links[item.linkKey]}" target="_blank" rel="noopener">${m.euSpaceLinkLabel}</a>
+                <div class="eu-card-links">
+                  <a class="text-link" href="${links.cassiniTools}" target="_blank" rel="noopener">${m.euSpaceCassiniLabel}</a>
+                  <a class="text-link link-muted" href="${links[item.linkKey]}" target="_blank" rel="noopener">${m.euSpaceLinkLabel}</a>
+                </div>
               </li>`).join('')}
           </ul>
         </div>
@@ -409,13 +448,52 @@ function render() {
             <p>${m.roadmapLead}</p>
           </header>
 
-          <ol class="roadmap-steps" role="list">
-            ${m.roadmap.map(([period, stage, desc], i) => `
-              <li class="roadmap-step" ${i === 0 ? 'data-current="true"' : ''}>
-                <div class="roadmap-meta"><strong>${period}</strong><span>${stage}</span></div>
-                <p>${desc}</p>
-              </li>`).join('')}
-          </ol>
+          <div class="roadmap-interactive">
+            <div class="roadmap-tabs" role="tablist" aria-label="${m.roadmapTabsLabel}">
+              ${m.roadmapStages.map((stage, i) => `
+                <button
+                  type="button"
+                  role="tab"
+                  id="roadmap-tab-${i}"
+                  aria-selected="${activeRoadmapStage === i}"
+                  tabindex="${activeRoadmapStage === i ? 0 : -1}"
+                  data-roadmap-stage="${i}"
+                  ${i === 0 ? 'data-current="true"' : ''}
+                >
+                  <span class="rm-step-num" translate="no">0${i + 1}</span>
+                  <strong>${stage.period}</strong>
+                  <span class="rm-step-short">${stage.short}</span>
+                </button>`).join('')}
+            </div>
+
+            <div class="roadmap-panels">
+              ${m.roadmapStages.map((stage, i) => `
+                <div
+                  role="tabpanel"
+                  class="roadmap-stage-panel"
+                  id="roadmap-panel-${i}"
+                  aria-labelledby="roadmap-tab-${i}"
+                  ${activeRoadmapStage === i ? 'tabindex="0"' : 'hidden="until-found"'}
+                >
+                  <div class="roadmap-panel-main">
+                    <div class="roadmap-panel-meta">
+                      <span class="roadmap-period-pill">${stage.period}</span>
+                      <span class="roadmap-short-tag">${stage.short}</span>
+                    </div>
+                    <h3>${stage.title}</h3>
+                    <p class="roadmap-panel-summary">${stage.summary}</p>
+                    <h4>${m.roadmapDeliverablesHeading}</h4>
+                    <ul class="roadmap-upgrades">
+                      ${stage.upgrades.map((u) => `<li>${u}</li>`).join('')}
+                    </ul>
+                  </div>
+                  <aside class="roadmap-panel-outcome">
+                    <h4>${m.roadmapOutcomeHeading}</h4>
+                    <p>${stage.outcome}</p>
+                  </aside>
+                </div>`).join('')}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -425,6 +503,10 @@ function render() {
             <h2>${m.investorsTitle}</h2>
             <p>${m.investorsLead}</p>
           </header>
+
+          <dl class="budget-stats">
+            ${m.budgetStats.map(([val, label]) => `<div><dt>${val}</dt><dd>${label}</dd></div>`).join('')}
+          </dl>
 
           <div class="investors-grid">
             <div class="economics-col">
@@ -447,6 +529,7 @@ function render() {
                     <p>${desc}</p>
                   </li>`).join('')}
               </ol>
+              <p class="budget-footnote">${m.budgetFootnote}</p>
             </div>
           </div>
 
@@ -619,7 +702,35 @@ function render() {
 function selectVerdictTab(index, focusTab = false) {
   activeVerdictTab = index
   const tabs = [...app.querySelectorAll('[data-verdict]')]
-  const panels = [...app.querySelectorAll('[role="tabpanel"]')]
+  const panels = [...app.querySelectorAll('#verdict [role="tabpanel"]')]
+  tabs.forEach((tab, i) => {
+    const selected = i === index
+    tab.setAttribute('aria-selected', String(selected))
+    tab.tabIndex = selected ? 0 : -1
+    if (selected) {
+      try {
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' })
+      } catch {
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }
+      if (focusTab) tab.focus()
+    }
+  })
+  panels.forEach((panel, i) => {
+    if (i === index) {
+      panel.removeAttribute('hidden')
+      panel.tabIndex = 0
+    } else {
+      panel.setAttribute('hidden', 'until-found')
+      panel.removeAttribute('tabindex')
+    }
+  })
+}
+
+function selectRoadmapStage(index, focusTab = false) {
+  activeRoadmapStage = index
+  const tabs = [...app.querySelectorAll('[data-roadmap-stage]')]
+  const panels = [...app.querySelectorAll('#roadmap [role="tabpanel"]')]
   tabs.forEach((tab, i) => {
     const selected = i === index
     tab.setAttribute('aria-selected', String(selected))
@@ -727,8 +838,11 @@ function bindDialogsAndTabs() {
     }
   }
 
-  app.querySelectorAll('[role="tabpanel"]').forEach((panel, i) => {
+  app.querySelectorAll('#verdict [role="tabpanel"]').forEach((panel, i) => {
     panel.addEventListener('beforematch', () => selectVerdictTab(i, false))
+  })
+  app.querySelectorAll('#roadmap [role="tabpanel"]').forEach((panel, i) => {
+    panel.addEventListener('beforematch', () => selectRoadmapStage(i, false))
   })
 
   const form = app.querySelector('#contact-form')
@@ -759,7 +873,12 @@ function bindDialogsAndTabs() {
 app.addEventListener('click', (event) => {
   const target = event.target.closest('button, a')
   if (!target) return
-  const { lang, route, verdict, air, contact, dispatchFilter, layer } = target.dataset
+  const { lang, route, verdict, roadmapStage, air, contact, dispatchFilter, layer } = target.dataset
+
+  if (roadmapStage !== undefined) {
+    selectRoadmapStage(Number(roadmapStage), false)
+    return
+  }
 
   if (layer !== undefined) {
     const visible = mapController?.toggleLayer(layer)
@@ -884,7 +1003,9 @@ app.addEventListener('keydown', (event) => {
   }
   if (!(event.key in keys)) return
   event.preventDefault()
-  selectVerdictTab((keys[event.key] + tabs.length) % tabs.length, true)
+  const nextIndex = (keys[event.key] + tabs.length) % tabs.length
+  if (tab.dataset.roadmapStage !== undefined) selectRoadmapStage(nextIndex, true)
+  else selectVerdictTab(nextIndex, true)
 })
 
 render()
