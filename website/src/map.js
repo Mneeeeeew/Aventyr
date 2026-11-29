@@ -374,6 +374,7 @@ export function createRouteMap(
   let rafId = 0
   let lastTick = 0
   let disposed = false
+  const layers = { ai: true, poi: true, hazard: true }
 
   let pixelW = 0
   let pixelH = 0
@@ -474,17 +475,19 @@ export function createRouteMap(
     ctx.setLineDash([])
 
     // 2. Flood polygon on R3 (Breite Strasse / DIHK HAZ002)
-    ctx.fillStyle = palette.floodFill
-    ctx.fill(floodPoly)
-    ctx.save()
-    ctx.clip(floodPoly)
-    ctx.strokeStyle = palette.floodHatch
-    ctx.lineWidth = 1
-    ctx.stroke(floodHatch)
-    ctx.restore()
-    ctx.strokeStyle = palette.flood
-    ctx.lineWidth = selected === 2 ? 1.8 : 1.15
-    ctx.stroke(floodPoly)
+    if (layers.hazard) {
+      ctx.fillStyle = palette.floodFill
+      ctx.fill(floodPoly)
+      ctx.save()
+      ctx.clip(floodPoly)
+      ctx.strokeStyle = palette.floodHatch
+      ctx.lineWidth = 1
+      ctx.stroke(floodHatch)
+      ctx.restore()
+      ctx.strokeStyle = palette.flood
+      ctx.lineWidth = selected === 2 ? 1.8 : 1.15
+      ctx.stroke(floodPoly)
+    }
 
     // 3. Inactive corridors (dashed reference traces)
     for (let i = 0; i < routes.length; i++) {
@@ -534,28 +537,32 @@ export function createRouteMap(
       BERLINER_DOM: [-8, -17],
       POTSDAMER_PLATZ: [0, 17],
     }
-    for (const poi of pois) {
-      drawIconBadge(ctx, poi.p[0], poi.p[1], 10, poi.icon, {
-        fill: palette.white,
-        fg: palette.poiInk,
-        border: palette.poiStroke,
-      })
-      const [dx, dy] = poiOffsets[poi.id] || [0, 17]
-      drawPoiCaption(ctx, poi.p[0], poi.p[1], locale === 'en' ? poi.en : poi.uk, uiScale, dx, dy)
+    if (layers.poi) {
+      for (const poi of pois) {
+        drawIconBadge(ctx, poi.p[0], poi.p[1], 10, poi.icon, {
+          fill: palette.white,
+          fg: palette.poiInk,
+          border: palette.poiStroke,
+        })
+        const [dx, dy] = poiOffsets[poi.id] || [0, 17]
+        drawPoiCaption(ctx, poi.p[0], poi.p[1], locale === 'en' ? poi.en : poi.uk, uiScale, dx, dy)
+      }
     }
 
     // 6. Hazard icon markers (Blocked Liebknechtbruecke HAZ001 & Flooded Breite Strasse HAZ002)
     const [bx, by] = hazards.bridge
-    drawIconBadge(ctx, bx, by, 10.5, 'bridge-blocked', {
-      fill: palette.white,
-      fg: palette.danger,
-      border: palette.danger,
-    })
-    drawIconBadge(ctx, fx, fy, 10.5, 'flood-waves', {
-      fill: palette.white,
-      fg: palette.flood,
-      border: palette.flood,
-    })
+    if (layers.hazard) {
+      drawIconBadge(ctx, bx, by, 10.5, 'bridge-blocked', {
+        fill: palette.white,
+        fg: palette.danger,
+        border: palette.danger,
+      })
+      drawIconBadge(ctx, fx, fy, 10.5, 'flood-waves', {
+        fill: palette.white,
+        fg: palette.flood,
+        border: palette.flood,
+      })
+    }
 
     // 7. Start (A) & Finish (B) markers from Untitled.geojson
     for (const [pt, col] of [[startPt, palette.ink], [endPt, palette.ok]]) {
@@ -569,26 +576,28 @@ export function createRouteMap(
     }
 
     // 8. Validated Berlin Package AI Landmarks (architectural icon badges + camera lock sightline)
-    for (const lm of landmarks) {
-      const isTarget = selected === 0 && state.landmarkLocked && lm.id === state.nearest.id
-      const badgeColor = lm.degraded && isTarget ? palette.warn : palette.ok
-      if (isTarget) {
-        ctx.save()
-        ctx.setLineDash([3, 3])
-        ctx.strokeStyle = state.inEwZone ? palette.warn : palette.ok
-        ctx.lineWidth = 1.8
-        ctx.beginPath()
-        ctx.moveTo(state.pos.x, state.pos.y)
-        ctx.lineTo(lm.p[0], lm.p[1])
-        ctx.stroke()
-        ctx.restore()
+    if (layers.ai) {
+      for (const lm of landmarks) {
+        const isTarget = selected === 0 && state.landmarkLocked && lm.id === state.nearest.id
+        const badgeColor = lm.degraded && isTarget ? palette.warn : palette.ok
+        if (isTarget) {
+          ctx.save()
+          ctx.setLineDash([3, 3])
+          ctx.strokeStyle = state.inEwZone ? palette.warn : palette.ok
+          ctx.lineWidth = 1.8
+          ctx.beginPath()
+          ctx.moveTo(state.pos.x, state.pos.y)
+          ctx.lineTo(lm.p[0], lm.p[1])
+          ctx.stroke()
+          ctx.restore()
+        }
+        drawIconBadge(ctx, lm.p[0], lm.p[1], 12.5, lm.icon || 'gate', {
+          fill: badgeColor,
+          fg: palette.white,
+          locked: isTarget,
+          lockColor: state.inEwZone ? palette.warn : palette.ok,
+        })
       }
-      drawIconBadge(ctx, lm.p[0], lm.p[1], 12.5, lm.icon || 'gate', {
-        fill: badgeColor,
-        fg: palette.white,
-        locked: isTarget,
-        lockColor: state.inEwZone ? palette.warn : palette.ok,
-      })
     }
 
     // 9. Crew vehicle indicator
@@ -629,9 +638,13 @@ export function createRouteMap(
 
     drawTag(ctx, startPt, labels[0], palette.ink, uiScale, true, -24)
     drawTag(ctx, endPt, labels[1], palette.ok, uiScale, true, 16)
-    drawTag(ctx, hazards.bridge, labels[2], palette.danger, uiScale, false, 24)
-    drawTag(ctx, hazards.flood, labels[3], palette.flood, uiScale, false, 28)
-    drawTag(ctx, hazards.gnss, labels[4], palette.warn, uiScale, false, 48)
+    if (layers.hazard) {
+      drawTag(ctx, hazards.bridge, labels[2], palette.danger, uiScale, false, 24)
+      drawTag(ctx, hazards.flood, labels[3], palette.flood, uiScale, false, 28)
+    }
+    if (layers.ai) {
+      drawTag(ctx, hazards.gnss, labels[4], palette.warn, uiScale, false, 48)
+    }
   }
 
   function loop(now) {
@@ -729,6 +742,12 @@ export function createRouteMap(
       progress = Math.max(0, Math.min(routeStopCap[selected], next))
       playing = false
       redrawNow()
+    },
+    toggleLayer(kind) {
+      if (!(kind in layers)) return true
+      layers[kind] = !layers[kind]
+      redrawNow()
+      return layers[kind]
     },
     togglePlay() {
       if (reduceMotion.matches) return false

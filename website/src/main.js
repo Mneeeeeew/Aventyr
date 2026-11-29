@@ -24,6 +24,16 @@ function playIconSvg() {
   return `<svg class="ui-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.75 13 8l-9 5.25V2.75Z"/></svg>`
 }
 
+function layerIconSvg(kind) {
+  if (kind === 'ai') {
+    return `<svg class="layer-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="4" fill="#0d6e42"/><path d="M3.5 6.2h9v1.1h-9zm1.2 1.5h1.1v3.8H4.7zm2.7 0h1.2v3.8H7.4zm2.8 0h1.1v3.8h-1.1zM3 11.4h10v1H3zM6.2 4.3h3.6v1.4H6.2z" fill="#ffffff"/></svg>`
+  }
+  if (kind === 'poi') {
+    return `<svg class="layer-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="#ffffff" stroke="#4b5852" stroke-width="1.3"/><path d="M8 3.6v8.8M6.2 12.4 8 9.2l1.8 3.2" stroke="#1b2621" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="6.6" r="1.7" fill="#1b2621"/></svg>`
+  }
+  return `<svg class="layer-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="#ffffff" stroke="#b83227" stroke-width="1.3"/><path d="M4.6 10.6c1.5-2.6 5.3-2.6 6.8 0M4.5 6.5h7M5.4 4.5l5.2 7" stroke="#b83227" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>`
+}
+
 function render() {
   const m = messages[locale]
   document.documentElement.lang = locale
@@ -112,9 +122,13 @@ function render() {
                   <canvas class="route-canvas" role="img" aria-label="${m.mapAlt}">${m.mapAlt}</canvas>
                   <span class="osm-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Esri</span>
                 </div>
-                <ul class="map-legend" role="list" aria-label="${m.mapAlt}">
-                  ${m.mapLegend.map(([kind, label]) => `<li><span class="legend-badge" data-kind="${kind}" aria-hidden="true"></span><span>${label}</span></li>`).join('')}
-                </ul>
+                <div class="map-legend" role="group" aria-label="${m.mapLegendLabel}">
+                  <span class="legend-title">${m.mapLegendLabel}</span>
+                  ${m.mapLegend.map(([kind, label]) => `
+                    <button type="button" class="legend-toggle" data-layer="${kind}" aria-pressed="true">
+                      ${layerIconSvg(kind)}<span>${label}</span>
+                    </button>`).join('')}
+                </div>
               </div>
 
               <aside class="telemetry-rail" aria-label="${m.hudTitle}">
@@ -493,7 +507,10 @@ function render() {
       <div data-contact-summary hidden class="contact-summary">
         <p class="summary-note">${m.form.success}</p>
         <dl class="summary-dl"></dl>
-        <button type="button" class="btn btn-outline full-width" data-edit>${m.form.back}</button>
+        <div class="summary-actions">
+          <button type="button" class="btn btn-signal full-width" data-copy-inquiry>${m.form.copy}</button>
+          <button type="button" class="btn btn-outline full-width" data-edit>${m.form.back}</button>
+        </div>
       </div>
     </dialog>
   `
@@ -696,7 +713,26 @@ function bindDialogsAndTabs() {
 app.addEventListener('click', (event) => {
   const target = event.target.closest('button, a')
   if (!target) return
-  const { lang, route, verdict, air, contact, dispatchFilter } = target.dataset
+  const { lang, route, verdict, air, contact, dispatchFilter, layer } = target.dataset
+
+  if (layer !== undefined) {
+    const visible = mapController?.toggleLayer(layer)
+    if (visible !== undefined) target.setAttribute('aria-pressed', String(visible))
+    return
+  }
+
+  if (target.hasAttribute('data-copy-inquiry')) {
+    const dl = app.querySelector('.summary-dl')
+    const lines = []
+    const items = dl ? [...dl.children] : []
+    for (let i = 0; i < items.length; i += 2) {
+      lines.push(`${items[i].textContent}: ${items[i + 1]?.textContent || ''}`)
+    }
+    const text = `Aventyr — Inquiry\n${lines.join('\n')}`
+    navigator.clipboard?.writeText(text).catch(() => {})
+    target.textContent = messages[locale].form.copied
+    return
+  }
 
   if (dispatchFilter !== undefined) {
     selectDispatchFilter(dispatchFilter)
@@ -752,6 +788,8 @@ app.addEventListener('click', (event) => {
     form.reset()
     form.elements.subject.value = contact
     showContactSummary(false, false)
+    const copyBtn = dlg.querySelector('[data-copy-inquiry]')
+    if (copyBtn) copyBtn.textContent = messages[locale].form.copy
     dlg.showModal()
     return
   }

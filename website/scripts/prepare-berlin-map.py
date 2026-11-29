@@ -159,7 +159,7 @@ landmarks = [
     {
         "id": "VICTORY_COLUMN",
         "icon": "column",
-        "uk": "Колонна Перемоги (Siegessäule)",
+        "uk": "Колона Перемоги (Siegessäule)",
         "en": "Victory Column (Siegessäule)",
         "p": project(*by_id["victory_column"]["geometry"]["coordinates"]),
         "seg": "B05",
