@@ -57,7 +57,11 @@ import drone_analysis
 
 
 ROOT = Path(__file__).resolve().parent
-DEMO_DATA = ROOT / "offline_route_demo — копия" / "data"
+DEMO_DATA = next(
+    (folder / "data" for folder in sorted(ROOT.glob("offline_route_demo*"))
+     if (folder / "data" / "route.json").is_file() and (folder / "data" / "events.json").is_file()),
+    ROOT / "offline_route_demo" / "data",
+)
 AIR_DEMO = ROOT / "Aventyr_Air_10_Frames"
 QWEN = ROOT / "work" / "landmark-check" / "qwen"
 SERVER = QWEN / "runtime" / "llama-server.exe"
