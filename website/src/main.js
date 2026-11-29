@@ -9,6 +9,7 @@ let locale = new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : '
 let activeRoute = 0
 let activeVerdictTab = 0
 let activeRoadmapStage = 0
+let activeFleetSize = 20
 let activeDispatchFilter = 'all'
 let activeAirFrame = 1 // Default to Frame 05 (emergency bridge blockage)
 let lastProgress = 0.63
@@ -23,6 +24,14 @@ function brandSvg() {
 
 function playIconSvg() {
   return `<svg class="ui-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.75 13 8l-9 5.25V2.75Z"/></svg>`
+}
+
+function checkIconSvg() {
+  return `<svg class="check-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>`
+}
+
+function formatUsd(n) {
+  return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 }
 
 function euSpaceIconSvg(id) {
@@ -497,7 +506,82 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band deferred-section" id="investors">
+      <section class="section-band deferred-section" id="pricing">
+        <div class="container">
+          <div class="pricing-header">
+            <header class="section-head">
+              <h2>${m.pricingTitle}</h2>
+              <p>${m.pricingLead}</p>
+            </header>
+            <div class="fleet-switcher" role="group" aria-label="${m.pricingFleetLabel}">
+              <span class="fleet-label">${m.pricingFleetLabel}</span>
+              <div class="fleet-pills">
+                ${m.pricingFleetOptions.map((n) => `
+                  <button type="button" data-fleet="${n}" aria-pressed="${activeFleetSize === n}">${n} ${m.pricingFleetUnit}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="pricing-grid">
+            ${m.pricingPlans.map((plan) => `
+              <article class="pricing-card" ${plan.featured ? 'data-featured="true"' : ''}>
+                <div class="pricing-card-top">
+                  <div class="pricing-name-row">
+                    <h3>${plan.name}</h3>
+                    ${plan.featured ? `<span class="pricing-popular">${m.pricingPopularTag}</span>` : ''}
+                  </div>
+                  <p class="pricing-desc">${plan.desc}</p>
+                  <div class="pricing-price-row">
+                    <span class="pricing-amount" translate="no">$${plan.price}</span>
+                    <span class="pricing-unit">${m.pricingPerUnit}</span>
+                  </div>
+                  <p class="pricing-fleet-total" data-plan-total="${plan.price}">
+                    ${m.pricingTotalPrefix} ${activeFleetSize} ${m.pricingFleetUnit}: <strong>${formatUsd(plan.price * activeFleetSize)}</strong> ${m.pricingPerMonth}
+                  </p>
+                </div>
+
+                <ul class="pricing-features" role="list">
+                  ${plan.features.map((feat) => `<li>${checkIconSvg()}<span>${feat}</span></li>`).join('')}
+                </ul>
+
+                <button type="button" class="btn ${plan.featured ? 'btn-signal' : 'btn-outline'} full-width" data-contact="3">${plan.cta}</button>
+              </article>`).join('')}
+          </div>
+
+          <div class="addons-block" id="addons">
+            <div class="addons-head">
+              <h3>${m.addonsHeading}</h3>
+              <p>${m.addonsLead}</p>
+            </div>
+            <div class="addons-grid">
+              ${m.addonPackages.map((pkg) => `
+                <article class="addon-card">
+                  <span class="addon-tag">${pkg.tag}</span>
+                  <h4>${pkg.name}</h4>
+                  <div class="addon-price-row">
+                    <strong class="addon-price" translate="no">${pkg.price}</strong>
+                    <span>${pkg.unit}</span>
+                  </div>
+                  <p>${pkg.desc}</p>
+                  <button type="button" class="btn btn-outline btn-compact full-width" data-contact="0">${m.addonsCta}</button>
+                </article>`).join('')}
+            </div>
+
+            <div class="hardware-strip">
+              <h4>${m.hardwareHeading}</h4>
+              <dl class="hardware-list">
+                ${m.hardwareKits.map(([name, oneTime, yearly]) => `
+                  <div>
+                    <dt>${name}</dt>
+                    <dd><strong translate="no">${oneTime}</strong> <span translate="no">${yearly}</span></dd>
+                  </div>`).join('')}
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band band-surface deferred-section" id="investors">
         <div class="container">
           <header class="section-head">
             <h2>${m.investorsTitle}</h2>
@@ -550,7 +634,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band band-surface deferred-section" id="team">
+      <section class="section-band deferred-section" id="team">
         <div class="container">
           <header class="section-head">
             <h2>${m.teamTitle}</h2>
@@ -570,7 +654,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band contact-band" id="contact">
+      <section class="section-band band-surface contact-band" id="contact">
         <div class="container contact-inner">
           <div>
             <h2>${m.contactTitle}</h2>
@@ -768,6 +852,18 @@ function selectRoute(index) {
   mapController?.selectRoute(index)
 }
 
+function selectFleetSize(count) {
+  activeFleetSize = count
+  const m = messages[locale]
+  app.querySelectorAll('[data-fleet]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.fleet) === count))
+  })
+  app.querySelectorAll('[data-plan-total]').forEach((el) => {
+    const unitPrice = Number(el.dataset.planTotal)
+    el.innerHTML = `${m.pricingTotalPrefix} ${count} ${m.pricingFleetUnit}: <strong>${formatUsd(unitPrice * count)}</strong> ${m.pricingPerMonth}`
+  })
+}
+
 function selectDispatchFilter(filter) {
   activeDispatchFilter = filter
   app.querySelectorAll('[data-dispatch-filter]').forEach((btn) => {
@@ -873,7 +969,12 @@ function bindDialogsAndTabs() {
 app.addEventListener('click', (event) => {
   const target = event.target.closest('button, a')
   if (!target) return
-  const { lang, route, verdict, roadmapStage, air, contact, dispatchFilter, layer } = target.dataset
+  const { lang, route, verdict, roadmapStage, fleet, air, contact, dispatchFilter, layer } = target.dataset
+
+  if (fleet !== undefined) {
+    selectFleetSize(Number(fleet))
+    return
+  }
 
   if (roadmapStage !== undefined) {
     selectRoadmapStage(Number(roadmapStage), false)
