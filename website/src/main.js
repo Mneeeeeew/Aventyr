@@ -278,7 +278,28 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band deferred-section" id="dispatches">
+      <section class="section-band deferred-section" id="eu-space">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.euSpaceTitle}</h2>
+            <p>${m.euSpaceLead}</p>
+          </header>
+
+          <ul class="eu-space-grid" role="list">
+            ${m.euSpaceCards.map((item) => `
+              <li class="eu-space-card">
+                <div class="eu-space-head">
+                  <h3>${item.name}</h3>
+                  <span class="eu-space-badge" data-tone="${item.tone}">${item.badge}</span>
+                </div>
+                <p>${item.body}</p>
+                <a class="text-link" href="${links[item.linkKey]}" target="_blank" rel="noopener">${m.euSpaceLinkLabel}</a>
+              </li>`).join('')}
+          </ul>
+        </div>
+      </section>
+
+      <section class="section-band band-surface deferred-section" id="dispatches">
         <div class="container">
           <header class="section-head">
             <h2>${m.dispatchesTitle}</h2>
@@ -319,7 +340,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band band-surface deferred-section" id="air">
+      <section class="section-band deferred-section" id="air">
         <div class="container">
           <header class="section-head">
             <h2>${m.airTitle}</h2>
@@ -339,7 +360,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band deferred-section" id="film">
+      <section class="section-band band-surface deferred-section" id="film">
         <div class="container film-grid">
           <div class="film-copy">
             <h2>${m.filmTitle}</h2>
@@ -356,7 +377,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band band-surface deferred-section" id="roadmap">
+      <section class="section-band deferred-section" id="roadmap">
         <div class="container">
           <header class="section-head">
             <h2>${m.roadmapTitle}</h2>
@@ -373,7 +394,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band deferred-section" id="investors">
+      <section class="section-band band-surface deferred-section" id="investors">
         <div class="container">
           <header class="section-head">
             <h2>${m.investorsTitle}</h2>
@@ -421,7 +442,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band band-surface deferred-section" id="team">
+      <section class="section-band deferred-section" id="team">
         <div class="container">
           <header class="section-head">
             <h2>${m.teamTitle}</h2>
@@ -441,7 +462,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band contact-band" id="contact">
+      <section class="section-band band-surface contact-band" id="contact">
         <div class="container contact-inner">
           <div>
             <h2>${m.contactTitle}</h2>

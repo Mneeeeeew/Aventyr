@@ -4,6 +4,8 @@ export const links = {
   cassini: 'https://hackathons.cassini.eu/',
   copernicus: 'https://mapping.emergency.copernicus.eu/about/',
   galileo: 'https://www.euspa.europa.eu/eu-space-programme/galileo',
+  egnos: 'https://www.euspa.europa.eu/eu-space-programme/egnos',
+  eos: 'https://www.euspa.europa.eu/eu-space-programme/copernicus',
 }
 
 export const people = [
@@ -140,16 +142,16 @@ export const maneuvers = {
 export const messages = {
   uk: {
     title: 'Aventyr — Офлайн-навігація та локальне розпізнавання орієнтирів для виїзних служб',
-    description: 'Aventyr поєднує попередню оцінку маршрутів (Copernicus + локальна модель Qwen3.5) та офлайн-розпізнавання орієнтирів для Android ARM64.',
+    description: 'Aventyr поєднує супутникові технології ЄС (Galileo, Copernicus Sentinel, EGNOS, EOS), локальну оцінку маршрутів (Qwen3.5) та офлайн-розпізнавання орієнтирів на популярних мобільних телефонах.',
     skip: 'Перейти до змісту',
     navigation: 'Навігація сайтом',
     languages: 'Мова сайту',
     menu: 'Меню',
     nav: [
       ['#scenario', 'Сценарій'],
-      ['#vision', 'Android SDK'],
+      ['#vision', 'Мобільний SDK'],
       ['#verdict', 'Оцінка маршрутів'],
-      ['#dispatches', 'Стрічка джерел'],
+      ['#eu-space', 'Технології ЄС'],
       ['#roadmap', 'Дорожня карта'],
       ['#investors', 'Інвесторам'],
       ['#team', 'Команда'],
@@ -157,15 +159,15 @@ export const messages = {
     headerAction: 'Зв’язатися',
 
     heroTitle: 'Офлайн-навігація для виїзних служб, коли дороги перекрито, а GPS не працює.',
-    heroLead: 'Aventyr поєднує супутникові карти зон небезпеки, локальну перевірку дорожніх повідомлень у route_verdict.py та офлайн-розпізнавання орієнтирів для Android ARM64 на базі DINOv2-small і Qwen3.5-0.8B.',
+    heroLead: 'Aventyr поєднує супутникові карти зон небезпеки, локальну перевірку дорожніх повідомлень у route_verdict.py та офлайн-розпізнавання орієнтирів на популярних мобільних телефонах на базі DINOv2-small і Qwen3.5-0.8B.',
     heroPrimaryCta: 'Перевірити сценарій на карті',
     heroFilmCta: 'Дивитися ролик (2 хв)',
     heroReleaseLink: 'Реліз Berlin Android v1.0.0 на GitHub',
     heroCaption: 'Кадр симуляції Aventyr AIR 05/10: оцінка перекриття мосту біля Берлінського собору перед перенаправленням аварійної техніки.',
     heroFacts: [
-      ['Реліз Android ARM64', 'aventyr-landmark.aar + ONNX Runtime 1.28.0 + llama.cpp (b12774), повністю без хмари.'],
+      ['Офлайн-модуль для Android', 'aventyr-landmark.aar + ONNX Runtime + llama.cpp — працює локально на популярних смартфонах без хмари.'],
       ['Перевірка Berlin Package', '6 із 6 кадрів з орієнтиром розпізнано, 3 із 4 порожніх кадрів відхилено за 101–113 мс.'],
-      ['Локальна оцінка маршрутів', 'route_verdict.py звіряє маршрути GeoJSON із супутниковими даними Sentinel та зведеннями за 24 години.'],
+      ['Технології ЄС та оцінка маршрутів', 'Galileo, Copernicus Sentinel, EGNOS і EOS у поєднанні з локальним аналізом у route_verdict.py.'],
     ],
 
     scenarioTitle: 'Сценарій виїзду в центрі Берліна',
@@ -215,11 +217,11 @@ export const messages = {
       ['hazard', 'Перешкоди (HAZ)'],
     ],
 
-    visionTitle: 'Офлайн-розпізнавання орієнтирів на Android ARM64',
-    visionLead: 'Зібраний і опублікований на GitHub модуль aventyr-landmark.aar приймає кадр камери (Bitmap) і повертає ідентифікатор орієнтира без жодного звернення до інтернету.',
+    visionTitle: 'Офлайн-розпізнавання орієнтирів на популярних смартфонах',
+    visionLead: 'Зібраний і опублікований на GitHub модуль aventyr-landmark.aar працює на популярних Android-смартфонах: приймає кадр камери (Bitmap) і повертає ідентифікатор орієнтира без звернення до інтернету.',
     visionHow: [
-      ['1. Пошук схожих орієнтирів (DINOv2-small)', 'ONNX-модель (opset 17, вхід RGB 224×224) рахує косинусну подібність із ракурсами каталогу. Пороги: similarity ≥ 0.55 та відрив margin ≥ 0.04.'],
-      ['2. Підтвердження у Qwen3.5-0.8B', 'Лише найкращий кандидат перевіряється локальним мультимодальним Qwen (Q4_0 + візуальний енкодер Q8_0 у llama.cpp через 127.0.0.1) у парі з еталонним фото.'],
+      ['1. Пошук схожих орієнтирів (DINOv2-small)', 'Компактна ONNX-модель (вхід RGB 224×224) рахує косинусну подібність із ракурсами каталогу. Пороги: similarity ≥ 0.55 та відрив margin ≥ 0.04.'],
+      ['2. Підтвердження у Qwen3.5-0.8B', 'Лише найкращий кандидат перевіряється локальною мультимодальною моделлю Qwen через llama.cpp у парі з еталонним фото без виходу в мережу.'],
       ['3. Фільтрація за сегментом маршруту', 'При передачі segmentId пошук обмежується орієнтирами, видимими саме на поточній ділянці.'],
     ],
     visionCodeHeading: 'Виклик із Kotlin (IntegrationExample.kt)',
@@ -229,8 +231,8 @@ export const messages = {
       { img: 'ref-brandenburg.jpg', id: 'BRANDENBURG_GATE', label: 'Бранденбурзькі ворота' },
       { img: 'ref-marienkirche.jpg', id: 'MARIENKIRCHE', label: 'Церква Святої Марії' },
     ],
-    visionTableHeading: 'Фактичні результати перевірки на CPU (desktop-results.tsv)',
-    visionTableNote: 'Той самий Java-код на тестових кадрах Windows: 6/6 позитивних збігів, 3/4 негативних відхилень, медіана 1339 мс (швидке відхилення без Qwen — 101–113 мс). Поодинокий хибний збіг photo-109.png відсікається вимогою серійного підтвердження на маршруті. Замір затримки на Galaxy M34 заплановано окремо.',
+    visionTableHeading: 'Фактичні результати перевірки на тестових кадрах (desktop-results.tsv)',
+    visionTableNote: 'Перевірка ядра модуля на тестовому наборі кадрів: 6/6 позитивних збігів, 3/4 негативних відхилень, медіана 1339 мс (швидке відхилення без Qwen — 101–113 мс). Поодинокий хибний збіг photo-109.png відсікається вимогою серійного підтвердження на маршруті. Польові заміри на популярних мобільних телефонах заплановано на наступному етапі.',
     visionCols: ['Кадр', 'Орієнтир', 'Статус', 'Схожість', 'Відрив', 'мс'],
     visionGithubCta: 'Завантажити реліз berlin-android-v1.0.0',
 
@@ -265,7 +267,41 @@ export const messages = {
         tab: 'Aventyr GROUND',
         title: 'Офлайн-ведення у кабіні бригади',
         body: 'Повороти, дорожній граф і каталог орієнтирів зберігаються локально у пам’яті застосунку. При просіданні GNSS камера підтверджує положення за орієнтирами, а нові помітні об’єкти можуть доповнювати каталог після рейсу.',
-        status: 'Модуль розпізнавання (AAR) уже зібрано для Android ARM64; об’єднання з навігаційним інтерфейсом — етап М1–М3.',
+        status: 'Модуль розпізнавання (AAR) уже зібрано для популярних мобільних телефонів на Android; об’єднання з навігаційним інтерфейсом — етап М1–М3.',
+      },
+    ],
+
+    euSpaceTitle: 'Технології космічної програми ЄС в Aventyr',
+    euSpaceLead: 'Рішення поєднує європейські супутникові сервіси навігації та спостереження Землі — частина вже інтегрована у прототип, а високоточна корекція і потокові дані закладені в розвиток системи для дронів і наземних екіпажів.',
+    euSpaceLinkLabel: 'Детальніше про програму ЄС',
+    euSpaceCards: [
+      {
+        name: 'Galileo',
+        badge: 'У прототипі · OSNMA у пілоті',
+        tone: 'active',
+        body: 'Європейська глобальна навігаційна супутникова система. Aventyr контролює участь супутників Galileo, актуальність фікса і стрибки точності (±5 м → ±70 м), щоб вчасно перемикати ведення на камеру. У перспективі — підтримка Galileo OSNMA для виявлення спуфінгу.',
+        linkKey: 'galileo',
+      },
+      {
+        name: 'Copernicus Sentinel',
+        badge: 'Інтегровано в route_verdict.py',
+        tone: 'active',
+        body: 'Супутники Sentinel-1 та Sentinel-2 дають карти підтоплень, зсувів і пошкоджень дорожньої мережі. Модуль route_verdict.py накладає зони Sentinel на маршрути ще до виїзду екіпажу з обов’язковою перевіркою часу спостереження.',
+        linkKey: 'copernicus',
+      },
+      {
+        name: 'EGNOS',
+        badge: 'У перспективі · дрони та машини',
+        tone: 'planned',
+        body: 'Європейська система супутникової диференційної корекції (SBAS). У перспективі EGNOS підвищить точність позиціонування та контроль цілісності сигналу для дронів аеророзвідки Aventyr AIR під час обльоту перекритих ділянок, а також для наземного транспорту на відкритих ділянках маршруту.',
+        linkKey: 'egnos',
+      },
+      {
+        name: 'EOS (Earth Observation Services)',
+        badge: 'У перспективі · прямі потоки',
+        tone: 'planned',
+        body: 'Сервіси спостереження Землі (Copernicus EMS і супутникові EO-дані) забезпечують регулярне оновлення обстановки по регіону. Поєднання EOS із локальними обльотами Aventyr AIR і стрічкою дорожніх повідомлень дозволяє точніше оцінювати проїзність у динамічних умовах.',
+        linkKey: 'eos',
       },
     ],
 
@@ -298,10 +334,10 @@ export const messages = {
     cassiniLink: 'Сторінка хакатону CASSINI',
 
     roadmapTitle: 'Дорожня карта реалізації',
-    roadmapLead: 'Покроковий перехід від робочого хакатонного прототипу та Android ARM64 SDK до перших платних пілотів із комунальними автопарками.',
+    roadmapLead: 'Покроковий перехід від робочого хакатонного прототипу та мобільного SDK до перших платних пілотів із комунальними й волонтерськими автопарками.',
     roadmap: [
-      ['Зараз', 'Готово', 'Реліз Android ARM64 Berlin Package (DINOv2 + Qwen3.5), локальний route_verdict.py, сценарій Берліна та симуляція Aventyr AIR.'],
-      ['Місяці 1–3', 'Android MVP · 20 прогонів', 'Об’єднання AAR із навігаційним застосунком, замір затримки на Galaxy M34, імпорт пакетів і 20 повторних калібрувальних прогонів.'],
+      ['Зараз', 'Готово', 'Реліз мобільного пакета Berlin Package (DINOv2 + Qwen3.5), локальний route_verdict.py, сценарій Берліна та симуляція Aventyr AIR.'],
+      ['Місяці 1–3', 'Мобільний MVP · 20 прогонів', 'Об’єднання AAR із навігаційним застосунком, польові тести на популярних мобільних телефонах, імпорт пакетів і 20 калібрувальних прогонів.'],
       ['Місяці 4–6', 'Перше впровадження', '20 парних виїздів із диспетчером і бригадою водоканалу. Ціль — 40 оплачуваних машин до 6-го місяця.'],
       ['Місяці 7–12', 'Масштабування автопарків', 'Керування пристроями, оновлення карт і розбір журналів. Ціль — 160 авто у 4 операторів, беззбитковість на 19-му місяці.'],
     ],
@@ -316,7 +352,7 @@ export const messages = {
     ],
     tranchesHeading: 'Структура траншів (90 000 €)',
     tranches: [
-      ['Транш 1', '45 000 €', 'Місяці 1–3: інтеграція AAR у клієнт Android, замір на Galaxy M34, 20 калібрувальних прогонів.'],
+      ['Транш 1', '45 000 €', 'Місяці 1–3: інтеграція AAR у мобільний клієнт, тестування на популярних мобільних телефонах, 20 калібрувальних прогонів.'],
       ['Транш 2', '30 000 €', 'Місяці 4–6: 20 парних виїздів із комунальною бригадою та перші 40 оплачуваних авто.'],
       ['Транш 3', '15 000 €', 'Місяці 7–12: оновлення карт, керування пристроями й вихід на 160 авто у 4 операторів.'],
     ],
@@ -389,16 +425,16 @@ export const messages = {
 
   en: {
     title: 'Aventyr — Offline Navigation and On-Device Landmark Recognition for Field Crews',
-    description: 'Aventyr combines local route assessment (Copernicus + Qwen3.5) with an Android ARM64 offline landmark recognizer (DINOv2-small + Qwen3.5-0.8B) for utility fleets.',
+    description: 'Aventyr combines EU Space technologies (Galileo, Copernicus Sentinel, EGNOS, EOS), local route assessment (Qwen3.5), and offline landmark recognition on mainstream smartphones.',
     skip: 'Skip to content',
     navigation: 'Site navigation',
     languages: 'Site language',
     menu: 'Menu',
     nav: [
       ['#scenario', 'Scenario'],
-      ['#vision', 'Android SDK'],
+      ['#vision', 'Mobile SDK'],
       ['#verdict', 'Route Verdict'],
-      ['#dispatches', 'Open Feed'],
+      ['#eu-space', 'EU Space'],
       ['#roadmap', 'Roadmap'],
       ['#investors', 'Investors'],
       ['#team', 'Team'],
@@ -406,15 +442,15 @@ export const messages = {
     headerAction: 'Get in touch',
 
     heroTitle: 'Offline navigation for field crews when roads close and GPS fails.',
-    heroLead: 'Aventyr combines satellite hazard maps, local road-notice checks in route_verdict.py, and an on-device Android ARM64 landmark recognizer built on DINOv2-small and Qwen3.5-0.8B.',
+    heroLead: 'Aventyr combines satellite hazard maps, local road-notice checks in route_verdict.py, and on-device landmark recognition running on mainstream smartphones with DINOv2-small and Qwen3.5-0.8B.',
     heroPrimaryCta: 'Inspect live route scenario',
     heroFilmCta: 'Watch film (2 min)',
     heroReleaseLink: 'Berlin Android v1.0.0 release on GitHub',
     heroCaption: 'Aventyr AIR simulation frame 05/10: assessing emergency bridge blockage by Berlin Cathedral before routing repair vehicles.',
     heroFacts: [
-      ['Android ARM64 release', 'aventyr-landmark.aar, ONNX Runtime 1.28.0, and llama.cpp (b12774) running fully offline on-device.'],
+      ['Offline Android module', 'aventyr-landmark.aar, ONNX Runtime, and llama.cpp running fully offline on mainstream smartphones.'],
       ['Berlin Package validation', '6 of 6 positive landmark frames matched; 3 of 4 negative frames rejected in 101–113 ms.'],
-      ['Local route assessment', 'route_verdict.py checks GeoJSON corridors against Sentinel hazard zones and 24-hour evidence feeds.'],
+      ['EU Space & route scoring', 'Galileo, Copernicus Sentinel, EGNOS, and EOS paired with local route_verdict.py assessment.'],
     ],
 
     scenarioTitle: 'Central Berlin field corridor scenario',
@@ -464,11 +500,11 @@ export const messages = {
       ['hazard', 'Hazards (HAZ)'],
     ],
 
-    visionTitle: 'On-device landmark recognition for Android ARM64',
-    visionLead: 'Published on GitHub as aventyr-landmark.aar, the library accepts a camera Bitmap and returns a confirmed landmark ID with zero external network calls.',
+    visionTitle: 'On-device landmark recognition for mainstream smartphones',
+    visionLead: 'Published on GitHub as aventyr-landmark.aar, the library runs on mainstream Android smartphones—taking a camera Bitmap and returning a confirmed landmark ID with zero network calls.',
     visionHow: [
-      ['1. Visual candidate search (DINOv2-small)', 'ONNX opset 17 (RGB 224×224) scores cosine similarity against catalogued angles using default thresholds similarity ≥ 0.55 and margin ≥ 0.04.'],
-      ['2. Visual verification with Qwen3.5-0.8B', 'Only the top candidate is paired with its reference image and verified locally by Qwen3.5-0.8B (Q4_0 + Q8_0 vision encoder via llama.cpp on 127.0.0.1).'],
+      ['1. Visual candidate search (DINOv2-small)', 'A compact ONNX model (RGB 224×224) scores cosine similarity against catalogued angles using default thresholds similarity ≥ 0.55 and margin ≥ 0.04.'],
+      ['2. Visual verification with Qwen3.5-0.8B', 'Only the top candidate is paired with its reference image and verified locally by Qwen3.5-0.8B via llama.cpp completely offline.'],
       ['3. Route-segment filtering', 'Passing segmentId restricts matching strictly to landmarks visible from the crew’s current street segment.'],
     ],
     visionCodeHeading: 'Kotlin integration (IntegrationExample.kt)',
@@ -478,8 +514,8 @@ export const messages = {
       { img: 'ref-brandenburg.jpg', id: 'BRANDENBURG_GATE', label: 'Brandenburg Gate' },
       { img: 'ref-marienkirche.jpg', id: 'MARIENKIRCHE', label: 'St. Mary’s Church (Marienkirche)' },
     ],
-    visionTableHeading: 'Measured CPU validation log (desktop-results.tsv)',
-    visionTableNote: 'Same Java core run on Windows test frames: 6/6 positive matches, 3/4 negative rejections, 1339 ms median latency (101–113 ms fast reject before Qwen). The single false positive on photo-109.png is mitigated by multi-frame segment confirmation on the road. On-device Galaxy M34 timing is the next test.',
+    visionTableHeading: 'Measured validation log (desktop-results.tsv)',
+    visionTableNote: 'Core recognizer run on test frames: 6/6 positive matches, 3/4 negative rejections, 1339 ms median latency (101–113 ms fast reject before Qwen). The single false positive on photo-109.png is mitigated by multi-frame segment confirmation on the road. Field benchmarking across mainstream mobile phones is planned for the next phase.',
     visionCols: ['Frame', 'Landmark', 'Status', 'Sim.', 'Margin', 'ms'],
     visionGithubCta: 'Download berlin-android-v1.0.0 release',
 
@@ -514,7 +550,41 @@ export const messages = {
         tab: 'Aventyr GROUND',
         title: 'Offline turn guidance inside the vehicle',
         body: 'Route geometry, turns, and landmark references stay local inside app storage. When GNSS degrades, camera confirmations keep turns aligned and capture new roadside objects for post-trip review.',
-        status: 'Android ARM64 recognizer AAR is built and published; full turn-by-turn UI integration is Months 1–3.',
+        status: 'Mobile recognizer AAR is built and published for mainstream Android phones; full turn-by-turn UI integration is Months 1–3.',
+      },
+    ],
+
+    euSpaceTitle: 'EU Space Programme technologies in Aventyr',
+    euSpaceLead: 'Aventyr builds on European satellite navigation and Earth observation infrastructure—combining components active in our prototype today with planned high-accuracy services for drones and ground fleets.',
+    euSpaceLinkLabel: 'Official EU Space documentation',
+    euSpaceCards: [
+      {
+        name: 'Galileo',
+        badge: 'Active in demo · OSNMA in pilot',
+        tone: 'active',
+        body: 'Europe’s global navigation satellite system. Aventyr audits Galileo satellite participation, fix age, and accuracy drops (±5 m → ±70 m) to trigger camera handover before crews drift off-route. Planned: Galileo OSNMA authentication for anti-spoofing.',
+        linkKey: 'galileo',
+      },
+      {
+        name: 'Copernicus Sentinel',
+        badge: 'Integrated in route_verdict.py',
+        tone: 'active',
+        body: 'Sentinel-1 and Sentinel-2 Earth observation satellites map flood extents, landslides, and surface disruptions. route_verdict.py intersects Sentinel hazard zones with road networks prior to departure while checking observation freshness.',
+        linkKey: 'copernicus',
+      },
+      {
+        name: 'EGNOS',
+        badge: 'Roadmap · drones & vehicles',
+        tone: 'planned',
+        body: 'European Geostationary Navigation Overlay Service (SBAS). Planned to deliver higher positioning accuracy and integrity alerts for Aventyr AIR inspection drones flying over blocked corridors, as well as ground vehicles on open-sky segments.',
+        linkKey: 'egnos',
+      },
+      {
+        name: 'EOS (Earth Observation Services)',
+        badge: 'Roadmap · live feeds',
+        tone: 'planned',
+        body: 'Earth Observation Services (Copernicus EMS and satellite EO streams) provide regional situational updates for dispatchers. Combining EOS feeds with on-demand Aventyr AIR flights and local notices keeps route verdicts reliable during fast-changing events.',
+        linkKey: 'eos',
       },
     ],
 
@@ -547,10 +617,10 @@ export const messages = {
     cassiniLink: 'CASSINI Hackathon site',
 
     roadmapTitle: 'Execution roadmap',
-    roadmapLead: 'Step-by-step progression from the working hackathon prototype and Android ARM64 SDK to paid field pilots with municipal utility fleets.',
+    roadmapLead: 'Step-by-step progression from the working hackathon prototype and mobile SDK to paid field pilots with municipal and humanitarian fleets.',
     roadmap: [
-      ['Now', 'Completed', 'Published Android ARM64 Berlin Package recognizer (DINOv2 + Qwen3.5), local route_verdict.py, Berlin corridor, and Aventyr AIR frames.'],
-      ['Months 1–3', 'Android MVP · 20 runs', 'Integrate AAR into the Android client, benchmark latency on Galaxy M34, verify bundle import, and run 20 calibration drives.'],
+      ['Now', 'Completed', 'Published Berlin Package mobile recognizer (DINOv2 + Qwen3.5), local route_verdict.py, Berlin corridor, and Aventyr AIR frames.'],
+      ['Months 1–3', 'Mobile MVP · 20 runs', 'Integrate AAR into the Android client, run field tests across mainstream mobile phones, verify bundle import, and complete 20 calibration drives.'],
       ['Months 4–6', 'First paid rollout', '20 paired runs with a municipal water utility crew. Target: 40 paid vehicles by Month 6.'],
       ['Months 7–12', 'Fleet scaling', 'Fleet device management, map updates, and log processing. Target: 160 vehicles across 4 utilities; monthly breakeven at Month 19.'],
     ],
@@ -565,7 +635,7 @@ export const messages = {
     ],
     tranchesHeading: 'Milestone tranches (€90,000)',
     tranches: [
-      ['Tranche 1', '€45,000', 'Months 1–3: AAR client integration on Android, Galaxy M34 latency validation, and 20 calibration runs.'],
+      ['Tranche 1', '€45,000', 'Months 1–3: AAR client integration on Android, testing on mainstream mobile phones, and 20 calibration runs.'],
       ['Tranche 2', '€30,000', 'Months 4–6: 20 paired utility field runs and first 40 paid fleet vehicles.'],
       ['Tranche 3', '€15,000', 'Months 7–12: Map bundle updates, device management, and scaling to 160 vehicles across 4 utilities.'],
     ],

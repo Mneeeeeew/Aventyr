@@ -888,6 +888,59 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   color: var(--muted);
 }
 
+/* EU Space Programme Technologies */
+.eu-space-grid {
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+.eu-space-card {
+  padding: 1.35rem 1.4rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.eu-space-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+.eu-space-head h3 {
+  font-size: 1.1rem;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+.eu-space-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  font-weight: 580;
+  background: var(--signal-tint);
+  color: var(--signal);
+}
+.eu-space-badge[data-tone="planned"] {
+  background: var(--warn-tint);
+  color: var(--warn);
+}
+.eu-space-card p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.eu-space-card .text-link {
+  margin-top: auto;
+  align-self: flex-start;
+  font-size: 0.86rem;
+}
+
 /* Open-Source Incident News Wire */
 .dispatch-toolbar {
   margin-top: clamp(1.75rem, 3vw, 2.4rem);
@@ -1099,7 +1152,7 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   border-top: 2px solid var(--border-strong);
-  background: var(--bg);
+  background: var(--surface);
 }
 .roadmap-step[data-current="true"] {
   border-top-color: var(--signal);
@@ -1175,7 +1228,7 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   padding: 1rem 1.15rem;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--bg);
 }
 .tranche-head {
   display: flex;
@@ -1228,7 +1281,7 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   padding: 1.1rem 1.15rem;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--bg);
 }
 .partner-sector {
   display: block;
@@ -1305,7 +1358,7 @@ tr[data-status="FALSE_MATCH"] .status-tag {
 
 /* Contact & Footer */
 .contact-band {
-  background: var(--bg);
+  background: var(--surface);
 }
 .contact-inner {
   display: flex;
@@ -1337,7 +1390,7 @@ tr[data-status="FALSE_MATCH"] .status-tag {
 
 .site-footer {
   border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--bg);
 }
 .footer-inner {
   min-height: 76px;
@@ -1552,7 +1605,8 @@ dialog::backdrop {
     border-bottom: 0;
   }
   .fact-strip,
-  .ref-strip {
+  .ref-strip,
+  .eu-space-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .playback-bar {
