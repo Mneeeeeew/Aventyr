@@ -51,101 +51,53 @@ function euSpaceIconSvg(id) {
   return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.75"/><path d="M3.5 9.5h17M3.5 14.5h17M12 3.25c2.5 2.4 3.8 5.4 3.8 8.75s-1.3 6.35-3.8 8.75c-2.5-2.4-3.8-5.4-3.8-8.75s1.3-6.35 3.8-8.75Z"/></svg>`
 }
 
-function meshSchematicSvg(s) {
+function meshStepGraphicSvg(id) {
+  if (id === 'drone') {
+    return `
+      <svg class="mesh-illus" viewBox="0 0 200 72" aria-hidden="true">
+        <g stroke="#111614" stroke-width="1.6" fill="none" transform="translate(82, 6)">
+          <line x1="6" y1="6" x2="30" y2="22"/><line x1="30" y1="6" x2="6" y2="22"/>
+          <circle cx="6" cy="6" r="4"/><circle cx="30" cy="6" r="4"/>
+          <circle cx="6" cy="22" r="4"/><circle cx="30" cy="22" r="4"/>
+          <rect x="13" y="10" width="10" height="8" fill="#ffffff"/>
+        </g>
+        <path d="M94 31 L66 56 M106 31 L134 56" stroke="#b83227" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <line x1="24" y1="58" x2="176" y2="58" stroke="#b6c2bc" stroke-width="2"/>
+        <rect x="78" y="48" width="44" height="16" rx="3" fill="#fcecea" stroke="#b83227" stroke-width="1.4"/>
+        <path d="M95 52l10 8M105 52l-10 8" stroke="#b83227" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>`
+  }
+  if (id === 'relay') {
+    return `
+      <svg class="mesh-illus" viewBox="0 0 200 72" aria-hidden="true">
+        <line x1="18" y1="58" x2="182" y2="58" stroke="#b6c2bc" stroke-width="2"/>
+        <g stroke="#111614" stroke-width="1.6" fill="#ffffff" transform="translate(26, 32)">
+          <rect x="0" y="8" width="32" height="12" rx="2"/><path d="M22 8l5-6h7v6"/>
+          <circle cx="8" cy="22" r="3.2"/><circle cx="26" cy="22" r="3.2"/>
+          <line x1="14" y1="8" x2="14" y2="-4"/><circle cx="14" cy="-4" r="2.2" fill="#0d6e42" stroke="none"/>
+        </g>
+        <path d="M76 28h48" stroke="#0d6e42" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <path d="M94 21a9 9 0 0 1 12 0M90 16a15 15 0 0 1 20 0" fill="none" stroke="#0d6e42" stroke-width="1.5" stroke-linecap="round"/>
+        <polygon points="128,28 121,24 121,32" fill="#0d6e42"/>
+        <g stroke="#111614" stroke-width="1.6" fill="#ffffff" transform="translate(138, 32)">
+          <rect x="0" y="8" width="32" height="12" rx="2"/><path d="M22 8l5-6h7v6"/>
+          <circle cx="8" cy="22" r="3.2"/><circle cx="26" cy="22" r="3.2"/>
+          <line x1="14" y1="8" x2="14" y2="-4"/><circle cx="14" cy="-4" r="2.2" fill="#0d6e42" stroke="none"/>
+        </g>
+      </svg>`
+  }
   return `
-    <svg class="mesh-svg" viewBox="0 0 1096 312" role="img" aria-labelledby="mesh-svg-title">
-      <title id="mesh-svg-title">${s.title}</title>
-      <rect x="0" y="0" width="1096" height="312" fill="#ffffff"/>
-      <rect x="0" y="0" width="1096" height="40" fill="#f2f4f3"/>
-      <line x1="0" y1="40" x2="1096" y2="40" stroke="#d5ddd9" stroke-width="1"/>
+    <svg class="mesh-illus" viewBox="0 0 200 72" aria-hidden="true">
+      <rect x="34" y="10" width="132" height="52" rx="5" fill="#ffffff" stroke="#111614" stroke-width="1.6"/>
+      <line x1="48" y1="44" x2="96" y2="44" stroke="#b83227" stroke-width="2" stroke-dasharray="3 3"/>
+      <circle cx="104" cy="44" r="5" fill="#fcecea" stroke="#b83227" stroke-width="1.4"/>
+      <path d="M48 44 C68 44, 72 24, 98 24 L144 24" fill="none" stroke="#0d6e42" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="150,24 141,19 141,29" fill="#0d6e42"/>
+    </svg>`
+}
 
-      <circle cx="24" cy="20" r="4.5" fill="#b83227"/>
-      <text x="36" y="24" font-size="11.5" font-weight="600" fill="#111614">${s.topOffline}</text>
-
-      <circle cx="424" cy="20" r="4.5" fill="#a65e00"/>
-      <text x="436" y="24" font-size="11.5" font-weight="600" fill="#111614">${s.topGnss}</text>
-
-      <circle cx="754" cy="20" r="4.5" fill="#0d6e42"/>
-      <text x="766" y="24" font-size="11.5" font-weight="600" fill="#0d6e42">${s.topMesh}</text>
-
-      <!-- Node 01: Drone -->
-      <rect x="20" y="66" width="232" height="148" fill="#ffffff" stroke="#b6c2bc" stroke-width="1"/>
-      <rect x="20" y="66" width="232" height="3" fill="#111614"/>
-      <text x="34" y="88" font-size="10.5" font-family="monospace" font-weight="700" fill="#4b5852">${s.n1Code}</text>
-      <g stroke="#111614" stroke-width="1.6" fill="none" transform="translate(206, 76)">
-        <line x1="4" y1="4" x2="22" y2="22"/><line x1="22" y1="4" x2="4" y2="22"/>
-        <circle cx="4" cy="4" r="3.2"/><circle cx="22" cy="4" r="3.2"/>
-        <circle cx="4" cy="22" r="3.2"/><circle cx="22" cy="22" r="3.2"/>
-        <rect x="9.5" y="9.5" width="7" height="7" fill="#ffffff"/>
-      </g>
-      <text x="34" y="132" font-size="12.5" font-weight="700" fill="#111614">${s.n1Title}</text>
-      <text x="34" y="153" font-size="11.2" fill="#4b5852">${s.n1Sub}</text>
-      <rect x="34" y="172" width="204" height="26" fill="#f2f4f3" stroke="#d5ddd9"/>
-      <text x="44" y="189" font-size="10.8" font-family="monospace" font-weight="600" fill="#0d6e42">${s.link1}</text>
-
-      <!-- Scan cone to ground hazard -->
-      <line x1="100" y1="214" x2="66" y2="248" stroke="#b83227" stroke-width="1.3" stroke-dasharray="4 3"/>
-      <line x1="172" y1="214" x2="206" y2="248" stroke="#b83227" stroke-width="1.3" stroke-dasharray="4 3"/>
-      <rect x="20" y="248" width="232" height="44" fill="#fcecea" stroke="#b83227" stroke-width="1"/>
-      <text x="136" y="274" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#b83227">${s.hazardTag}</text>
-
-      <!-- Link 1 -> 2 -->
-      <line x1="252" y1="140" x2="284" y2="140" stroke="#0d6e42" stroke-width="2"/>
-      <polygon points="288,140 280,135 280,145" fill="#0d6e42"/>
-      <path d="M262 124 a10 10 0 0 1 14 0 M259 119 a15 15 0 0 1 20 0" fill="none" stroke="#0d6e42" stroke-width="1.4" stroke-linecap="round"/>
-
-      <!-- Node 02: Lead Crew Vehicle -->
-      <rect x="290" y="66" width="232" height="148" fill="#ffffff" stroke="#b6c2bc" stroke-width="1"/>
-      <rect x="290" y="66" width="232" height="3" fill="#0d6e42"/>
-      <text x="304" y="88" font-size="10.5" font-family="monospace" font-weight="700" fill="#0d6e42">${s.n2Code}</text>
-      <g stroke="#111614" stroke-width="1.5" fill="none" transform="translate(476, 78)">
-        <rect x="2" y="9" width="22" height="9"/><path d="M16 9l4-5h4v5"/>
-        <circle cx="7" cy="20" r="2.5"/><circle cx="19" cy="20" r="2.5"/>
-        <line x1="10" y1="9" x2="10" y2="2"/><circle cx="10" cy="2" r="1.5" fill="#0d6e42" stroke="none"/>
-      </g>
-      <text x="304" y="132" font-size="12.5" font-weight="700" fill="#111614">${s.n2Title}</text>
-      <text x="304" y="153" font-size="11.2" fill="#4b5852">${s.n2Sub}</text>
-      <rect x="304" y="172" width="204" height="26" fill="#e8f3ed" stroke="#b8d9c7"/>
-      <text x="314" y="189" font-size="10.8" font-family="monospace" font-weight="600" fill="#0d6e42">P2P RX/TX · &lt; 1 s · 0 KB/s</text>
-
-      <!-- Link 2 -> 3 -->
-      <line x1="522" y1="140" x2="554" y2="140" stroke="#0d6e42" stroke-width="2" stroke-dasharray="5 3"/>
-      <polygon points="558,140 550,135 550,145" fill="#0d6e42"/>
-      <path d="M532 124 a10 10 0 0 1 14 0 M529 119 a15 15 0 0 1 20 0" fill="none" stroke="#0d6e42" stroke-width="1.4" stroke-linecap="round"/>
-
-      <!-- Node 03: Relay Vehicle & Studio -->
-      <rect x="560" y="66" width="232" height="148" fill="#ffffff" stroke="#b6c2bc" stroke-width="1"/>
-      <rect x="560" y="66" width="232" height="3" fill="#0d6e42"/>
-      <text x="574" y="88" font-size="10.5" font-family="monospace" font-weight="700" fill="#0d6e42">${s.n3Code}</text>
-      <g stroke="#111614" stroke-width="1.5" fill="none" transform="translate(748, 78)">
-        <path d="M5 20L12 5l7 15M7.5 15h9"/><circle cx="12" cy="4" r="2" fill="#0d6e42" stroke="none"/>
-      </g>
-      <text x="574" y="132" font-size="12.5" font-weight="700" fill="#111614">${s.n3Title}</text>
-      <text x="574" y="153" font-size="11.2" fill="#4b5852">${s.n3Sub}</text>
-      <rect x="574" y="172" width="204" height="26" fill="#f2f4f3" stroke="#d5ddd9"/>
-      <text x="584" y="189" font-size="10.8" font-family="monospace" font-weight="600" fill="#111614">V2V MESH HOP · STUDIO SYNC</text>
-
-      <!-- Link 3 -> 4 -->
-      <line x1="792" y1="140" x2="824" y2="140" stroke="#111614" stroke-width="2"/>
-      <polygon points="828,140 820,135 820,145" fill="#111614"/>
-
-      <!-- Node 04: In-Cab Reroute -->
-      <rect x="830" y="66" width="246" height="148" fill="#f2f4f3" stroke="#111614" stroke-width="1.4"/>
-      <rect x="830" y="66" width="246" height="3" fill="#111614"/>
-      <text x="844" y="88" font-size="10.5" font-family="monospace" font-weight="700" fill="#111614">${s.n4Code}</text>
-      <text x="844" y="132" font-size="12.5" font-weight="700" fill="#111614">${s.n4Title}</text>
-      <text x="844" y="153" font-size="11.2" fill="#4b5852">${s.n4Sub}</text>
-      <rect x="844" y="172" width="218" height="26" fill="#ffffff" stroke="#0d6e42"/>
-      <text x="854" y="189" font-size="10.8" font-family="monospace" font-weight="700" fill="#0d6e42">R2 AVOID → R1 CLEAR ✓</text>
-
-      <!-- Bottom multi-hop relay strip -->
-      <rect x="290" y="248" width="786" height="44" fill="#f2f4f3" stroke="#d5ddd9" stroke-width="1"/>
-      <line x1="406" y1="214" x2="406" y2="248" stroke="#0d6e42" stroke-width="1.4"/>
-      <line x1="676" y1="214" x2="676" y2="248" stroke="#0d6e42" stroke-width="1.4"/>
-      <line x1="953" y1="214" x2="953" y2="248" stroke="#111614" stroke-width="1.4"/>
-      <text x="683" y="274" text-anchor="middle" font-size="11.5" font-family="monospace" font-weight="600" fill="#111614">${s.link2}  ·  DINOv2 + Qwen3.5</text>
-    </svg>
-  `
+function meshArrowSvg() {
+  return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M14 7l5 5-5 5"/></svg>`
 }
 
 function donutChartSvg(id, alt, centerTop, centerSub, slices) {
@@ -587,37 +539,31 @@ function render() {
             <p>${m.airLead}</p>
           </header>
 
-          <div class="mesh-blueprint" id="mesh-demo">
-            <div class="mesh-head">
-              <h3>${m.meshHeading}</h3>
-              <p>${m.meshLead}</p>
+          <div class="mesh-simple" id="mesh-demo">
+            <div class="mesh-simple-bar">
+              <i class="status-dot" data-tone="active" aria-hidden="true"></i>
+              <span>${m.meshStatusPill}</span>
             </div>
 
-            <figure class="mesh-figure">
-              <div class="mesh-svg-wrap">
-                ${meshSchematicSvg(m.meshSvg)}
-              </div>
-              <figcaption>${m.meshFigCaption}</figcaption>
-            </figure>
-
-            <ol class="mesh-steps" role="list">
-              ${m.meshSteps.map(([title, desc]) => `
-                <li class="mesh-step-item">
-                  <strong>${title}</strong>
-                  <p>${desc}</p>
-                </li>`).join('')}
+            <ol class="mesh-flow-track" role="list">
+              ${m.meshFlow.map((node, idx) => `
+                <li class="mesh-flow-card">
+                  <div class="mesh-flow-visual">${meshStepGraphicSvg(node.id)}</div>
+                  <span class="mesh-flow-step">${node.step}</span>
+                  <h3>${node.title}</h3>
+                  <p>${node.body}</p>
+                </li>
+                ${idx < m.meshFlow.length - 1 ? `
+                  <li class="mesh-flow-arrow" aria-hidden="true">
+                    <span>${m.meshConnectors[idx]}</span>
+                    ${meshArrowSvg()}
+                  </li>` : ''}
+              `).join('')}
             </ol>
 
-            <div class="mesh-why">
-              <h4>${m.meshWhyHeading}</h4>
-              <div class="mesh-benefits">
-                ${m.meshBenefits.map(([title, desc]) => `
-                  <div class="mesh-benefit">
-                    <strong>${title}</strong>
-                    <p>${desc}</p>
-                  </div>`).join('')}
-              </div>
-            </div>
+            <ul class="mesh-highlights" role="list">
+              ${m.meshHighlights.map(([k, v]) => `<li><strong>${k}</strong> — ${v}</li>`).join('')}
+            </ul>
           </div>
 
           <div class="air-viewer">

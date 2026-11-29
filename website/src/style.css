@@ -1205,103 +1205,107 @@ tr[data-status="FALSE_MATCH"] .status-tag {
   color: var(--muted);
 }
 
-/* Aventyr AIR + Mesh Network Blueprint & Frame Viewer */
-.mesh-blueprint {
-  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
-  padding: clamp(1.25rem, 3vw, 2rem);
+/* Aventyr AIR + Compact Visual Mesh Flow & Frame Viewer */
+.mesh-simple {
+  margin-top: clamp(1.5rem, 3vw, 2.2rem);
   border: 1px solid var(--border-strong);
   border-top: 2px solid var(--ink);
+  background: var(--bg);
+}
+.mesh-simple-bar {
+  padding: 0.65rem 1.2rem;
+  border-bottom: 1px solid var(--border);
   background: var(--surface);
-}
-.mesh-head h3 {
-  font-size: clamp(1.2rem, 1.02rem + 0.55vw, 1.5rem);
-  font-weight: 640;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-.mesh-head p {
-  margin-top: 0.5rem;
-  max-width: 72ch;
-  font-size: 0.94rem;
-  color: var(--muted);
-}
-.mesh-figure {
-  margin-top: 1.25rem;
-}
-.mesh-svg-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
-}
-.mesh-svg {
-  width: 100%;
-  min-width: 780px;
-  height: auto;
-}
-.mesh-figure figcaption {
-  margin-top: 0.55rem;
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-.mesh-steps {
-  margin-top: 1.25rem;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--border-strong);
-  border: 1px solid var(--border-strong);
-}
-.mesh-step-item {
-  padding: 1rem 1.05rem;
-  background: var(--bg);
-  min-width: 0;
-}
-.mesh-step-item strong {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  font-weight: 650;
-  color: var(--signal);
-}
-.mesh-step-item p {
-  margin-top: 0.4rem;
-  font-size: 0.85rem;
-  line-height: 1.48;
+  font-weight: 600;
   color: var(--ink);
 }
-
-.mesh-why {
-  margin-top: 1.35rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid var(--border-strong);
-}
-.mesh-why h4 {
-  font-size: 0.94rem;
-  font-weight: 640;
-}
-.mesh-benefits {
-  margin-top: 0.75rem;
+.mesh-flow-track {
+  margin: 0;
+  padding: clamp(1.15rem, 2.5vw, 1.6rem);
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
 }
-.mesh-benefit {
-  padding-left: 0.85rem;
-  border-left: 2px solid var(--signal);
+.mesh-flow-card {
+  padding: 1.05rem 1.1rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
-.mesh-benefit strong {
-  display: block;
-  font-size: 0.9rem;
-  font-weight: 630;
+.mesh-flow-visual {
+  padding: 0.35rem 0.5rem;
+  margin-bottom: 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
-.mesh-benefit p {
+.mesh-illus {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  margin-inline: auto;
+}
+.mesh-flow-step {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 640;
+  color: var(--signal);
+}
+.mesh-flow-card h3 {
   margin-top: 0.25rem;
-  font-size: 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.mesh-flow-card p {
+  margin-top: 0.4rem;
+  font-size: 0.86rem;
   line-height: 1.48;
   color: var(--muted);
+}
+.mesh-flow-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-inline: 0.2rem;
+  color: var(--signal);
+  text-align: center;
+}
+.mesh-flow-arrow span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  max-width: 11ch;
+  line-height: 1.25;
+}
+.mesh-highlights {
+  margin: 0;
+  padding: 0.8rem 1.25rem;
+  list-style: none;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem 1.25rem;
+  font-size: 0.83rem;
+  line-height: 1.42;
+  color: var(--muted);
+}
+.mesh-highlights strong {
+  color: var(--ink);
+  font-weight: 630;
 }
 
 .air-viewer {
@@ -2584,6 +2588,24 @@ dialog::backdrop {
 }
 
 @media (max-width: 960px) {
+  .mesh-flow-track {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+  .mesh-flow-arrow {
+    flex-direction: row;
+    gap: 0.45rem;
+    padding-block: 0.15rem;
+  }
+  .mesh-flow-arrow span {
+    max-width: none;
+  }
+  .mesh-flow-arrow svg {
+    transform: rotate(90deg);
+  }
+  .mesh-highlights {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .lang-switch button {
     min-height: 36px;
     min-width: 38px;
