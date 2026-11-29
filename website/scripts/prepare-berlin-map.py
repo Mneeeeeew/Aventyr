@@ -222,6 +222,6 @@ for r, col in zip([r3_pts, r2_pts, r1_pts], [(166, 94, 0), (184, 50, 39), (13, 1
     dr.line([(x * 2, y * 2) for x, y in r], fill=col, width=7)
 for x, y in [hazards["bridge"], hazards["flood"], hazards["gnss"]]:
     dr.ellipse((x * 2 - 14, y * 2 - 14, x * 2 + 14, y * 2 + 14), outline=(17, 22, 20), width=4)
-diag_path = Path(r"C:\Users\Пользователь\.gemini\antigravity\brain\7fc0ae42-8874-4469-a545-da7ab91d9b1b\scratch\berlin-routes-check.jpg")
+diag_path = Path.cwd() / "berlin-routes-check.jpg"
 diag.save(diag_path, quality=88)
 print(f"Saved diagnostic preview: {diag_path}")

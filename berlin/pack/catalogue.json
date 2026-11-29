@@ -3,7 +3,7 @@
   "landmarks": [
     {
       "id": "VICTORY_COLUMN",
-      "name": "Siegessäule / Колонна Победы",
+      "name": "Siegessäule / Колона Перемоги",
       "segments": [],
       "photos": [
         "victory_column-87.png",
@@ -14,7 +14,7 @@
     },
     {
       "id": "BRANDENBURG_GATE",
-      "name": "Brandenburger Tor / Бранденбургские ворота",
+      "name": "Brandenburger Tor / Бранденбурзькі ворота",
       "min_similarity": 0.70,
       "segments": [],
       "photos": [
@@ -26,7 +26,7 @@
     },
     {
       "id": "MARIENKIRCHE",
-      "name": "Marienkirche / Церковь Святой Марии",
+      "name": "Marienkirche / Церква Святої Марії",
       "segments": [],
       "photos": [
         "marienkirche-99.png",

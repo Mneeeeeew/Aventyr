@@ -10,9 +10,9 @@ from PIL import Image, ImageDraw, ImageOps
 
 
 LANDMARKS = (
-    ('VICTORY_COLUMN', 'Siegessäule / Колонна Победы', (87, 88, 89, 90), (91, 92)),
-    ('BRANDENBURG_GATE', 'Brandenburger Tor / Бранденбургские ворота', (93, 94, 95, 96), (97, 98)),
-    ('MARIENKIRCHE', 'Marienkirche / Церковь Святой Марии', (99, 100, 101, 103), (102, 104)),
+    ('VICTORY_COLUMN', 'Siegessäule / Колона Перемоги', (87, 88, 89, 90), (91, 92)),
+    ('BRANDENBURG_GATE', 'Brandenburger Tor / Бранденбурзькі ворота', (93, 94, 95, 96), (97, 98)),
+    ('MARIENKIRCHE', 'Marienkirche / Церква Святої Марії', (99, 100, 101, 103), (102, 104)),
 )
 NEGATIVES = (64, 107, 108, 109)
 STREET_VIEW = set(range(87, 105)) - {90, 96, 103}
@@ -88,15 +88,15 @@ def main() -> None:
         rows.append(f'{filename}\t{label}')
     (tests / 'expected.tsv').write_text('\n'.join(rows) + '\n', encoding='utf-8')
     shutil.copyfile(refs / 'victory_column-89.png', tests / 'warmup.png')
-    notes = ['Ориентиры Berlin Package', '',
-             'Номера ниже соответствуют исходным файлам photo_<номер>@….jpg.', '']
+    notes = ['Berlin Package landmarks', '',
+             'The numbers below identify the original photo_<number>@….jpg files.', '']
     for landmark_id, name, reference_ids, test_ids in LANDMARKS:
         notes.append(f'{landmark_id} — {name}')
-        notes.append(f'  Эталоны {", ".join(map(str, reference_ids))}. Тест {", ".join(map(str, test_ids))}.')
-    notes.extend(('', 'Кадры вне каталога — 64, 107, 108 и 109.',
-                  'Для запуска с этим каталогом передавайте segmentId = null.',
-                  'Положительные тесты взяты из отдельных кадров, помеченных «тест 1» и «тест 2».',
-                  'Это проверка на фото и скриншотах. Для оценки распознавания на ходу нужен отдельный проезд.'))
+        notes.append(f'  References {", ".join(map(str, reference_ids))}. Test frames {", ".join(map(str, test_ids))}.')
+    notes.extend(('', f'Frames without catalogue landmarks are {", ".join(map(str, NEGATIVES[:-1]))}, and {NEGATIVES[-1]}.',
+                  'Pass segmentId = null with this catalogue.',
+                  'The positive tests use separate frames labelled 1 and 2 in the source set.',
+                  'The test set contains photos and screenshots. Recognition while moving requires a separate road test.'))
     (refs.parent / 'NOTES.txt').write_text('\n'.join(notes) + '\n', encoding='utf-8')
     print(f'Berlin catalogue: {len(catalogue["landmarks"])} landmarks, {len(list(refs.glob("*.png")))} references, {len(rows)} test cases.')
 
