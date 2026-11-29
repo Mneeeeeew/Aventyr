@@ -330,7 +330,7 @@ export const messages = {
       ['ГО · Громадські організації', 'Громадські організації реагування', 'ГО «Проліска», ГО «База UA» та волонтерські штаби — мобільні гуманітарні й евакуаційні екіпажі, яким потрібна навігація без зв’язку.'],
       ['БО · Благодійні організації', 'Благодійні організації доставки', 'Регіональні та національні БО — автопарки доставки води, медикаментів і генераторів у громади з пошкодженими чи перекритими дорогами.'],
       ['БФ · Благодійні фонди', 'Гуманітарні благодійні фонди', 'БФ «Карітас Україна», БФ «Восток SOS», БФ «СпівДія» — координація виїзних місій з урахуванням підтоплень, перекриттів і втрати GPS.'],
-      ['ГО / БФ · Швидке реагування', 'Загони швидкого реагування', 'Загони швидкого реагування ТЧХУ та добровольчі рятувальні ГО — польові екіпажі, яким критично важливо тримати маршрут без супутникового фіксу.'],
+      ['Волонтери · Евакуація', 'Евакуаційні волонтерські екіпажі', 'Волонтери, які займаються евакуацією людей із прифронтових територій — виїзди за постійного глушіння GPS, відсутності зв’язку та пошкоджених доріг.'],
     ],
 
     teamTitle: 'Про нашу команду',
@@ -576,7 +576,7 @@ export const messages = {
       ['NGOs (CSOs)', 'Civil response NGOs', 'Proliska, Baza UA, and local volunteer response groups — mobile humanitarian and evacuation crews navigating without cellular connectivity.'],
       ['Charitable organizations', 'Aid delivery charities', 'Regional and national charitable organizations delivering water, medicine, and generators into communities with disrupted road access.'],
       ['Charitable foundations', 'Humanitarian foundations', 'Caritas Ukraine, Vostok SOS, SpivDiia — field mission coordination accounting for flooded roads, bridge closures, and GPS loss.'],
-      ['NGOs / Foundations · Rapid relief', 'Emergency response teams', 'Ukrainian Red Cross emergency response teams and volunteer rescue NGOs requiring reliable turn guidance even without satellite fix.'],
+      ['Volunteers · Evacuation', 'Frontline evacuation volunteer crews', 'Volunteer teams evacuating civilians from frontline territories—operating under persistent GPS jamming, zero cellular coverage, and damaged roads.'],
     ],
 
     teamTitle: 'About our team',
