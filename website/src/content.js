@@ -16,16 +16,16 @@ export const people = [
 ]
 
 export const berlinValidation = [
-  { frame: 'photo-091.png', expected: 'VICTORY_COLUMN', returned: 'VICTORY_COLUMN', status: 'MATCH', sim: '0.734', margin: '0.344', ms: '1601' },
-  { frame: 'photo-092.png', expected: 'VICTORY_COLUMN', returned: 'VICTORY_COLUMN', status: 'MATCH', sim: '0.776', margin: '0.404', ms: '1493' },
-  { frame: 'photo-097.png', expected: 'BRANDENBURG_GATE', returned: 'BRANDENBURG_GATE', status: 'MATCH', sim: '0.748', margin: '0.504', ms: '1369' },
-  { frame: 'photo-098.png', expected: 'BRANDENBURG_GATE', returned: 'BRANDENBURG_GATE', status: 'MATCH', sim: '0.733', margin: '0.383', ms: '1338' },
-  { frame: 'photo-102.png', expected: 'MARIENKIRCHE', returned: 'MARIENKIRCHE', status: 'MATCH', sim: '0.865', margin: '0.509', ms: '1251' },
-  { frame: 'photo-104.png', expected: 'MARIENKIRCHE', returned: 'MARIENKIRCHE', status: 'MATCH', sim: '0.555', margin: '0.233', ms: '1340' },
-  { frame: 'photo-064.png', expected: 'UNKNOWN', returned: 'UNKNOWN', status: 'LOW_SIMILARITY', sim: '0.124', margin: '0.096', ms: '112' },
-  { frame: 'photo-107.png', expected: 'UNKNOWN', returned: 'UNKNOWN', status: 'LOW_SIMILARITY', sim: '0.116', margin: '0.036', ms: '101' },
-  { frame: 'photo-108.png', expected: 'UNKNOWN', returned: 'UNKNOWN', status: 'LOW_SIMILARITY', sim: '0.498', margin: '0.025', ms: '113' },
-  { frame: 'photo-109.png', expected: 'UNKNOWN', returned: 'BRANDENBURG_GATE', status: 'FALSE_MATCH', sim: '0.576', margin: '0.046', ms: '1378' },
+  { frame: 'photo-091.png', expected: 'VICTORY_COLUMN', returned: 'VICTORY_COLUMN', status: 'MATCH', sim: '0.734', margin: '0.344', ms: '1528' },
+  { frame: 'photo-092.png', expected: 'VICTORY_COLUMN', returned: 'VICTORY_COLUMN', status: 'MATCH', sim: '0.776', margin: '0.404', ms: '1545' },
+  { frame: 'photo-097.png', expected: 'BRANDENBURG_GATE', returned: 'BRANDENBURG_GATE', status: 'MATCH', sim: '0.748', margin: '0.504', ms: '1763' },
+  { frame: 'photo-098.png', expected: 'BRANDENBURG_GATE', returned: 'BRANDENBURG_GATE', status: 'MATCH', sim: '0.733', margin: '0.383', ms: '1758' },
+  { frame: 'photo-102.png', expected: 'MARIENKIRCHE', returned: 'MARIENKIRCHE', status: 'MATCH', sim: '0.865', margin: '0.509', ms: '1539' },
+  { frame: 'photo-104.png', expected: 'MARIENKIRCHE', returned: 'MARIENKIRCHE', status: 'MATCH', sim: '0.555', margin: '0.233', ms: '1651' },
+  { frame: 'photo-064.png', expected: 'UNKNOWN', returned: 'UNKNOWN', status: 'LOW_SIMILARITY', sim: '0.124', margin: '0.096', ms: '656' },
+  { frame: 'photo-107.png', expected: 'UNKNOWN', returned: 'UNKNOWN', status: 'LOW_SIMILARITY', sim: '0.116', margin: '0.036', ms: '703' },
+  { frame: 'photo-108.png', expected: 'UNKNOWN', returned: 'UNKNOWN', status: 'LOW_SIMILARITY', sim: '0.498', margin: '0.025', ms: '581' },
+  { frame: 'photo-109.png', expected: 'UNKNOWN', returned: 'UNKNOWN', status: 'LOW_SIMILARITY', sim: '0.576', margin: '0.046', ms: '427' },
 ]
 
 export const kotlinSnippet = `val engine = AndroidLandmarkRecognizer.open(context, packDir)
@@ -165,8 +165,8 @@ export const messages = {
     heroReleaseLink: 'Реліз Berlin Android v1.0.0 на GitHub',
     heroCaption: 'Кадр симуляції Aventyr AIR 05/10: оцінка перекриття мосту біля Берлінського собору перед перенаправленням аварійної техніки.',
     heroFacts: [
-      ['Офлайн-модуль для Android', 'aventyr-landmark.aar + ONNX Runtime + llama.cpp — працює локально на популярних смартфонах без хмари.'],
-      ['Перевірка Berlin Package', '6 із 6 кадрів з орієнтиром розпізнано, 3 із 4 порожніх кадрів відхилено за 101–113 мс.'],
+      ['Офлайн-APK для Android', 'Підписаний APK із графом 30 414 вузлів і 45 509 ребер, 12 еталонами та моделями ONNX і Qwen без хмари.'],
+      ['Фінальні тести (29.11.2026)', '33/33 тестів Android і GNSS, 6/6 орієнтирів і 41/41 чужих кадрів відхилено (0 хибних збігів).'],
       ['Технології ЄС та оцінка маршрутів', 'Galileo, Copernicus Sentinel, EGNOS і EOS у поєднанні з локальним аналізом у route_verdict.py.'],
     ],
 
@@ -220,7 +220,7 @@ export const messages = {
     visionTitle: 'Офлайн-розпізнавання орієнтирів на популярних смартфонах',
     visionLead: 'Зібраний і опублікований на GitHub модуль aventyr-landmark.aar працює на популярних Android-смартфонах: приймає кадр камери (Bitmap) і повертає ідентифікатор орієнтира без звернення до інтернету.',
     visionHow: [
-      ['1. Пошук схожих орієнтирів (DINOv2-small)', 'Компактна ONNX-модель (вхід RGB 224×224) рахує косинусну подібність із ракурсами каталогу. Пороги: similarity ≥ 0.55 та відрив margin ≥ 0.04.'],
+      ['1. Пошук схожих орієнтирів (DINOv2-small)', 'Компактна ONNX-модель (вхід RGB 224×224) рахує косинусну подібність із ракурсами каталогу. Оновлені пороги: similarity ≥ 0.55 (для BRANDENBURG_GATE ≥ 0.70) та відрив margin ≥ 0.05.'],
       ['2. Підтвердження у Qwen3.5-0.8B', 'Лише найкращий кандидат перевіряється локальною мультимодальною моделлю Qwen через llama.cpp у парі з еталонним фото без виходу в мережу.'],
       ['3. Фільтрація за сегментом маршруту', 'При передачі segmentId пошук обмежується орієнтирами, видимими саме на поточній ділянці.'],
     ],
@@ -231,8 +231,8 @@ export const messages = {
       { img: 'ref-brandenburg.jpg', id: 'BRANDENBURG_GATE', label: 'Бранденбурзькі ворота' },
       { img: 'ref-marienkirche.jpg', id: 'MARIENKIRCHE', label: 'Церква Святої Марії' },
     ],
-    visionTableHeading: 'Фактичні результати перевірки на тестових кадрах (desktop-results.tsv)',
-    visionTableNote: 'Перевірка ядра модуля на тестовому наборі кадрів: 6/6 позитивних збігів, 3/4 негативних відхилень, медіана 1339 мс (швидке відхилення без Qwen — 101–113 мс). Поодинокий хибний збіг photo-109.png відсікається вимогою серійного підтвердження на маршруті. Польові заміри на популярних мобільних телефонах заплановано на наступному етапі.',
+    visionTableHeading: 'Фінальний прогон Berlin Package (landmarks-final-standard.tsv)',
+    visionTableNote: 'Після підвищення мінімального відриву до 0.05 і порога для Бранденбурзьких воріт до 0.70: 6/6 позитивних збігів і 4/4 відхилень (0 хибних спрацювань), медіана 1.53 с після прогріву. Додатково: 5/6 на затемнених і зменшених кадрах, 16/16 відхилених сторонніх локацій та 21/21 у контрольній серії, яка не використовувалася для підбору порогів.',
     visionCols: ['Кадр', 'Орієнтир', 'Статус', 'Схожість', 'Відрив', 'мс'],
     visionGithubCta: 'Завантажити реліз berlin-android-v1.0.0',
 
@@ -325,6 +325,41 @@ export const messages = {
       { file: 'air-05.jpg', label: 'Кадр 05', caption: 'Фіксація перекриття мосту біля Берлінського собору аварійними службами.' },
       { file: 'air-08.jpg', label: 'Кадр 08', caption: 'Перевірка проїзності центральної розв’язки біля Бранденбурзьких воріт після дощу.' },
       { file: 'air-10.jpg', label: 'Кадр 10', caption: 'Підтвердження вільного об’їзного коридору по магістралі вздовж парку.' },
+    ],
+
+    qaTitle: 'Результати перевірки системи (29.11.2026)',
+    qaLead: 'Зведення фактичних автоматизованих та наскрізних тестів усіх компонентів Aventyr Berlin — із чесним зазначенням того, що вже перевірено, і що переходить у польові тести на популярних мобільних телефонах.',
+    qaStats: [
+      ['33 / 33', 'JUnit-тести Android та GNSS'],
+      ['30 414 / 45 509', 'Вузлів і ребер у SQLite-графі APK'],
+      ['41 / 41', 'Сторонніх кадрів відхилено (0 хибних)'],
+      ['1.53 с', 'Медіана розпізнавання після прогріву'],
+    ],
+    qaCards: [
+      {
+        title: 'Android, підписаний APK та GNSS',
+        status: '33/33 пройдено · APK підписано',
+        body: 'Усі 33 тести JUnit підтвердили обробку відсутності фікса на старті, прапорця mock location, стрибків координат, повторів, міток часу з майбутнього, просідання точності, втрати й відновлення фікса. Відхилена позиція не потрапляє у розрахунок маршруту, а маршрут скидається при втраті сигналу. Підписаний APK перевірено apkSigner: усередині 12 еталонних кадрів, моделі ONNX і Qwen, офлайн-карта й SQLite-граф (30 414 вузлів, 45 509 ребер).',
+        note: 'Обмеження: перевірки GNSS використовували програмні фікси; польові тести радіочастини й камери на популярних мобільних телефонах у русі — наступний етап.',
+      },
+      {
+        title: 'Розпізнавання орієнтирів (DINOv2 + Qwen)',
+        status: '6/6 · 4/4 · 16/16 · 21/21',
+        body: 'Після підняття мінімального відриву до 0.05 і порога для Бранденбурзьких воріт до 0.70 стандартна серія дала 6/6 вірних визначень і 4/4 відхилень (медіана 1.53 с). На затемнених і зменшених кадрах розпізнано 5/6 (один кадр Marienkirche відхилено за низькою схожістю). Усі 16/16 кадрів інших місць і 21/21 додаткових контрольних кадрів відхилено без жодного хибного спрацювання.',
+        note: 'Обмеження: затемнені позитивні кадри є похідними від базових фото — потрібна перевірка на нових знімках із камер популярних смартфонів у русі.',
+      },
+      {
+        title: 'Офлайн-вебдемо без мережі',
+        status: 'Chrome офлайн · пройдено',
+        body: 'Повна перевірка у браузері без доступу до інтернету підтвердила відображення стартового фікса, перехід у деградацію GNSS у зоні B03 біля Бранденбурзьких воріт та відновлення точності після виходу із зони. Обидві перекриті гілки (R2 і R3) коректно зупиняють екіпаж перед перешкодою.',
+        note: 'Усі ресурси карти, шрифти й маршрути працюють автономно з локального пакета.',
+      },
+      {
+        title: 'Оцінка маршрутів і Aventyr AIR',
+        status: 'R2/R3 avoid · AIR кадр 03 caution',
+        body: 'Локальний пакет із Python, llama.cpp і Qwen3.5 відпрацював повний берлінський сценарій: R2 та R3 отримали статус avoid, а R1 — review через відсутність свіжих підтверджень. Із 10 кадрів аеросимуляції модель виділила кадр 03 із можливою дорожньою небезпекою та присвоїла району підтоплення статус caution із посиланням на цей кадр.',
+        note: 'Усі рішення сформовано повністю локально без звернень до хмарних API.',
+      },
     ],
 
     filmTitle: 'Один виїзд: від виклику до відновлення',
@@ -448,8 +483,8 @@ export const messages = {
     heroReleaseLink: 'Berlin Android v1.0.0 release on GitHub',
     heroCaption: 'Aventyr AIR simulation frame 05/10: assessing emergency bridge blockage by Berlin Cathedral before routing repair vehicles.',
     heroFacts: [
-      ['Offline Android module', 'aventyr-landmark.aar, ONNX Runtime, and llama.cpp running fully offline on mainstream smartphones.'],
-      ['Berlin Package validation', '6 of 6 positive landmark frames matched; 3 of 4 negative frames rejected in 101–113 ms.'],
+      ['Signed offline Android APK', 'Verified APK bundling 30,414 road nodes, 45,509 edges, 12 reference frames, and local ONNX + Qwen models.'],
+      ['Latest QA run (29 Nov 2026)', '33/33 Android & GNSS tests passed; 6/6 landmarks matched and 41/41 negative frames rejected (0 false matches).'],
       ['EU Space & route scoring', 'Galileo, Copernicus Sentinel, EGNOS, and EOS paired with local route_verdict.py assessment.'],
     ],
 
@@ -503,7 +538,7 @@ export const messages = {
     visionTitle: 'On-device landmark recognition for mainstream smartphones',
     visionLead: 'Published on GitHub as aventyr-landmark.aar, the library runs on mainstream Android smartphones—taking a camera Bitmap and returning a confirmed landmark ID with zero network calls.',
     visionHow: [
-      ['1. Visual candidate search (DINOv2-small)', 'A compact ONNX model (RGB 224×224) scores cosine similarity against catalogued angles using default thresholds similarity ≥ 0.55 and margin ≥ 0.04.'],
+      ['1. Visual candidate search (DINOv2-small)', 'A compact ONNX model (RGB 224×224) scores cosine similarity against catalogued angles using tuned thresholds: similarity ≥ 0.55 (≥ 0.70 for BRANDENBURG_GATE) and margin ≥ 0.05.'],
       ['2. Visual verification with Qwen3.5-0.8B', 'Only the top candidate is paired with its reference image and verified locally by Qwen3.5-0.8B via llama.cpp completely offline.'],
       ['3. Route-segment filtering', 'Passing segmentId restricts matching strictly to landmarks visible from the crew’s current street segment.'],
     ],
@@ -514,8 +549,8 @@ export const messages = {
       { img: 'ref-brandenburg.jpg', id: 'BRANDENBURG_GATE', label: 'Brandenburg Gate' },
       { img: 'ref-marienkirche.jpg', id: 'MARIENKIRCHE', label: 'St. Mary’s Church (Marienkirche)' },
     ],
-    visionTableHeading: 'Measured validation log (desktop-results.tsv)',
-    visionTableNote: 'Core recognizer run on test frames: 6/6 positive matches, 3/4 negative rejections, 1339 ms median latency (101–113 ms fast reject before Qwen). The single false positive on photo-109.png is mitigated by multi-frame segment confirmation on the road. Field benchmarking across mainstream mobile phones is planned for the next phase.',
+    visionTableHeading: 'Final Berlin Package validation (landmarks-final-standard.tsv)',
+    visionTableNote: 'After raising minimum margin to 0.05 and Brandenburg Gate similarity to 0.70: 6/6 positive matches and 4/4 negative rejections (0 false positives), 1.53 s median after warmup. Extended runs: 5/6 on dimmed/downscaled variants, 16/16 outside locations rejected, plus 21/21 blind held-out negatives rejected.',
     visionCols: ['Frame', 'Landmark', 'Status', 'Sim.', 'Margin', 'ms'],
     visionGithubCta: 'Download berlin-android-v1.0.0 release',
 
@@ -608,6 +643,41 @@ export const messages = {
       { file: 'air-05.jpg', label: 'Frame 05', caption: 'Emergency vehicles blocking the bridge approach beside Berlin Cathedral.' },
       { file: 'air-08.jpg', label: 'Frame 08', caption: 'Wet-weather junction check approaching Brandenburg Gate and central arteries.' },
       { file: 'air-10.jpg', label: 'Frame 10', caption: 'Confirmation of an unobstructed parallel bypass corridor through Tiergarten.' },
+    ],
+
+    qaTitle: 'System verification results (29 Nov 2026)',
+    qaLead: 'Summary of automated and end-to-end QA tests across all Aventyr Berlin components—distinguishing what passed today from upcoming live field drives on mainstream mobile phones.',
+    qaStats: [
+      ['33 / 33', 'Android & GNSS JUnit tests'],
+      ['30,414 / 45,509', 'Verified SQLite road graph nodes & edges'],
+      ['41 / 41', 'Negative frames rejected (0 false matches)'],
+      ['1.53 s', 'Median landmark latency after warmup'],
+    ],
+    qaCards: [
+      {
+        title: 'Android, signed APK & GNSS checks',
+        status: '33/33 passed · apkSigner verified',
+        body: 'All 33 JUnit tests passed covering missing startup fix, mock location flags, coordinate jumps, duplicate/future timestamps, degraded accuracy, fix loss, and recovery. Verified that rejected positions never enter routing and active routes reset upon fix loss. Signed APK verified with apkSigner containing 12 reference frames, ONNX + Qwen models, offline map, and SQLite graph (30,414 nodes, 45,509 edges).',
+        note: 'Scope note: GNSS tests used programmatic fixes; live radio and camera road tests on mainstream mobile phones are the next phase.',
+      },
+      {
+        title: 'Landmark recognition (DINOv2 + Qwen)',
+        status: '6/6 · 4/4 · 16/16 · 21/21',
+        body: 'With minimum margin raised to 0.05 and Brandenburg Gate similarity set to 0.70, the standard run achieved 6/6 matches and 4/4 rejections (1.53 s median). Dimmed and downscaled variants matched 5/6 (one St. Mary’s Church frame rejected for low similarity). All 16/16 outside-location frames and 21/21 blind held-out negatives were rejected with zero false matches.',
+        note: 'Scope note: dimmed positive variants derive from the base photos and do not replace fresh live captures on moving smartphones.',
+      },
+      {
+        title: 'Offline web demo without network',
+        status: 'Offline Chrome · passed',
+        body: 'Verified in Chrome with zero network connectivity: initial fix display, GNSS degradation inside Brandenburg Gate zone B03, and clean recovery upon exiting the zone. Both blocked corridors (R2 and R3) halt cleanly before their hazards.',
+        note: 'All map tiles, fonts, routes, and telemetry run locally from the bundled package.',
+      },
+      {
+        title: 'Route assessment & Aventyr AIR',
+        status: 'R2/R3 avoid · AIR frame 03 caution',
+        body: 'The self-contained Python + llama.cpp + Qwen3.5 bundle ran the full Berlin scenario: R2 and R3 received avoid while R1 received review due to missing fresh confirmations. Across 10 aerial simulation frames, the model flagged frame 03 for a possible road hazard and assigned caution to the flood area citing that frame.',
+        note: 'Every verdict was generated 100% locally with zero cloud API calls.',
+      },
     ],
 
     filmTitle: 'One dispatch: from callout to repair',

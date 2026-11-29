@@ -360,7 +360,32 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band band-surface deferred-section" id="film">
+      <section class="section-band band-surface deferred-section" id="qa">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.qaTitle}</h2>
+            <p>${m.qaLead}</p>
+          </header>
+
+          <dl class="qa-stats">
+            ${m.qaStats.map(([val, label]) => `<div><dt>${val}</dt><dd>${label}</dd></div>`).join('')}
+          </dl>
+
+          <ul class="qa-grid" role="list">
+            ${m.qaCards.map((card) => `
+              <li class="qa-card">
+                <div class="qa-card-head">
+                  <h3>${card.title}</h3>
+                  <span class="qa-badge">${card.status}</span>
+                </div>
+                <p>${card.body}</p>
+                <p class="qa-note">${card.note}</p>
+              </li>`).join('')}
+          </ul>
+        </div>
+      </section>
+
+      <section class="section-band deferred-section" id="film">
         <div class="container film-grid">
           <div class="film-copy">
             <h2>${m.filmTitle}</h2>
@@ -377,7 +402,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band deferred-section" id="roadmap">
+      <section class="section-band band-surface deferred-section" id="roadmap">
         <div class="container">
           <header class="section-head">
             <h2>${m.roadmapTitle}</h2>
@@ -394,7 +419,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band band-surface deferred-section" id="investors">
+      <section class="section-band deferred-section" id="investors">
         <div class="container">
           <header class="section-head">
             <h2>${m.investorsTitle}</h2>
@@ -442,7 +467,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band deferred-section" id="team">
+      <section class="section-band band-surface deferred-section" id="team">
         <div class="container">
           <header class="section-head">
             <h2>${m.teamTitle}</h2>
@@ -462,7 +487,7 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band band-surface contact-band" id="contact">
+      <section class="section-band contact-band" id="contact">
         <div class="container contact-inner">
           <div>
             <h2>${m.contactTitle}</h2>
