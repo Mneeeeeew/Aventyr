@@ -74,6 +74,14 @@ img, video, svg {
 [hidden]:not([hidden="until-found"]) {
   display: none !important;
 }
+[role="tabpanel"][hidden="until-found"] {
+  pointer-events: none;
+  z-index: 0;
+}
+[role="tabpanel"]:not([hidden]) {
+  position: relative;
+  z-index: 1;
+}
 
 :focus-visible {
   outline: 2px solid var(--signal);

@@ -12,7 +12,7 @@ export const links = {
 
 export const people = [
   { file: 'danylo', uk: 'Данило Барбашов', en: 'Danylo Barbashov' },
-  { file: 'anastasia', uk: 'Настя Савчук', en: 'Nastia Savchuk' },
+  { file: 'anastasia', uk: 'Анастасія Савчук', en: 'Anastasia Savchuk' },
   { file: 'daria', uk: 'Дарія Домбровська', en: 'Daria Dombrovska' },
   { file: 'dasha', uk: 'Дарія Скориніна', en: 'Daria Skorynina' },
 ]
@@ -163,12 +163,12 @@ export const messages = {
     heroTitle: 'Офлайн-навігація для виїзних служб, коли дороги перекрито, а GPS не працює.',
     heroLead: 'Aventyr поєднує супутникові карти зон небезпеки, локальну перевірку дорожніх повідомлень у route_verdict.py та офлайн-розпізнавання орієнтирів на популярних мобільних телефонах на базі DINOv2-small і Qwen3.5-0.8B.',
     heroPrimaryCta: 'Перевірити сценарій на карті',
-    heroFilmCta: 'Дивитися ролик (2 хв)',
+    heroFilmCta: 'Дивитися ролик (3:20)',
     heroReleaseLink: 'Реліз Berlin Android v1.0.0 на GitHub',
     heroCaption: 'Кадр симуляції Aventyr AIR 05/10: оцінка перекриття мосту біля Берлінського собору перед перенаправленням аварійної техніки.',
     heroFacts: [
       ['Офлайн-APK для Android', 'Підписаний APK із графом 30 414 вузлів і 45 509 ребер, 12 еталонами та моделями ONNX і Qwen без хмари.'],
-      ['Фінальні тести (29.11.2026)', '33/33 тестів Android і GNSS, 6/6 орієнтирів розпізнано, 41/41 сторонній кадр відхилено без хибних збігів.'],
+      ['Фінальні тести (29.11.2026)', '33/33 тестів Android і GNSS, 6/6 орієнтирів і 41/41 чужих кадрів відхилено (0 хибних збігів).'],
       ['Технології ЄС та оцінка маршрутів', 'Galileo, Copernicus Sentinel, EGNOS і EOS у поєднанні з локальним аналізом у route_verdict.py.'],
     ],
 
@@ -389,9 +389,9 @@ export const messages = {
       },
     ],
 
-    filmTitle: 'Один виїзд: від виклику до відновлення',
-    filmLead: 'Двохвилинна демонстрація повного сценарію роботи Aventyr для комунальної бригади — з українськими субтитрами.',
-    filmWatchBtn: 'Відтворити ролик (2:00)',
+    filmTitle: 'Проєкт Aventyr і робоче демо',
+    filmLead: 'Як Space, Air, Ground і Studio мають працювати разом та що вже працює в берлінській збірці Android і вебдемо. Англійська озвучка та українські субтитри.',
+    filmWatchBtn: 'Відтворити ролик (3:20)',
     cassiniText: 'Проєкт представлено на 12-му хакатоні CASSINI (27–29 листопада 2026 року, напрям «Кризове реагування та цивільна стійкість»).',
     cassiniLink: 'Сторінка хакатону CASSINI',
 
@@ -408,7 +408,7 @@ export const messages = {
         summary: 'Базова система вже зібрана і пройшла автоматизовану перевірку 29.11.2026: підписаний APK, офлайн-граф доріг, локальне розпізнавання орієнтирів і попередня оцінка маршрутів.',
         upgrades: [
           'Підписаний офлайн-APK для Android із векторною картою та SQLite-графом (30 414 вузлів, 45 509 ребер).',
-          'Офлайн-модуль DINOv2 + Qwen3.5. Розпізнано 6/6 орієнтирів і відхилено 41/41 сторонній кадр без хибних збігів.',
+          'Офлайн-модуль DINOv2 + Qwen3.5: 6/6 орієнтирів і 41/41 чужих кадрів відхилено без жодного хибного спрацювання.',
           '33/33 JUnit-тести Android/GNSS: захист від mock location, стрибків координат, втрати й відновлення фікса.',
           'Локальний route_verdict.py із зонами Sentinel, тестовою стрічкою новин та симуляцією Aventyr AIR.',
         ],
@@ -591,7 +591,7 @@ export const messages = {
       ['Тепломережі', 'Підприємства тепломереж (ТКЕ)', 'Київтеплоенерго та міські тепломережі — виїзні екіпажі ремонту теплотрас і котелень, де офлайн-доїзд скорочує час відновлення тепла.'],
       ['ГО · Громадські організації', 'Громадські організації реагування', 'ГО «Проліска», ГО «База UA» та волонтерські штаби — мобільні гуманітарні й евакуаційні екіпажі, яким потрібна навігація без зв’язку.'],
       ['БО · Благодійні організації', 'Благодійні організації доставки', 'Регіональні та національні БО — автопарки доставки води, медикаментів і генераторів у громади з пошкодженими чи перекритими дорогами.'],
-      ['БФ · Благодійні фонди', 'Гуманітарні благодійні фонди', 'БФ «Карітас Україна», БФ «Схід SOS», БФ «СпівДія» — координація виїзних місій з урахуванням підтоплень, перекриттів і втрати GPS.'],
+      ['БФ · Благодійні фонди', 'Гуманітарні благодійні фонди', 'БФ «Карітас Україна», БФ «Восток SOS», БФ «СпівДія» — координація виїзних місій з урахуванням підтоплень, перекриттів і втрати GPS.'],
       ['Волонтери · Евакуація', 'Евакуаційні волонтерські екіпажі', 'Волонтери, які займаються евакуацією людей із прифронтових територій — виїзди за постійного глушіння GPS, відсутності зв’язку та пошкоджених доріг.'],
     ],
 
@@ -625,8 +625,7 @@ export const messages = {
     footerGithub: 'Репозиторій GitHub',
     up: 'На початок',
     close: 'Закрити',
-    filmCaptions: 'Українські субтитри',
-    videoDialogTitle: 'Відео Aventyr: один виїзд від виклику до ремонту',
+    videoDialogTitle: 'Проєкт Aventyr і берлінське демо',
 
     form: {
       title: 'Запит на розмову з командою',
@@ -669,7 +668,7 @@ export const messages = {
     heroTitle: 'Offline navigation for field crews when roads close and GPS fails.',
     heroLead: 'Aventyr combines satellite hazard maps, local road-notice checks in route_verdict.py, and on-device landmark recognition running on mainstream smartphones with DINOv2-small and Qwen3.5-0.8B.',
     heroPrimaryCta: 'Inspect live route scenario',
-    heroFilmCta: 'Watch film (2 min)',
+    heroFilmCta: 'Watch film (3:20)',
     heroReleaseLink: 'Berlin Android v1.0.0 release on GitHub',
     heroCaption: 'Aventyr AIR simulation frame 05/10: assessing emergency bridge blockage by Berlin Cathedral before routing repair vehicles.',
     heroFacts: [
@@ -895,9 +894,9 @@ export const messages = {
       },
     ],
 
-    filmTitle: 'One dispatch: from callout to repair',
-    filmLead: 'A two-minute overview of the utility crew workflow Aventyr is built for, including Ukrainian subtitles.',
-    filmWatchBtn: 'Watch film (2:00)',
+    filmTitle: 'The Aventyr project and working demo',
+    filmLead: 'See how Space, Air, Ground, and Studio fit together, then explore what already works in the Berlin Android build and web demo. English narration with English and Ukrainian captions.',
+    filmWatchBtn: 'Watch film (3:20)',
     cassiniText: 'Built for the 12th CASSINI Hackathon (27–29 November 2026, Crisis Response and Civil Resilience track).',
     cassiniLink: 'CASSINI Hackathon site',
 
@@ -1097,7 +1096,7 @@ export const messages = {
       ['District heating', 'Municipal heating networks', 'Kyivteploenergo and regional district heating operators — mobile heating repair crews needing offline routing during outages and severe weather.'],
       ['NGOs (CSOs)', 'Civil response NGOs', 'Proliska, Baza UA, and local volunteer response groups — mobile humanitarian and evacuation crews navigating without cellular connectivity.'],
       ['Charitable organizations', 'Aid delivery charities', 'Regional and national charitable organizations delivering water, medicine, and generators into communities with disrupted road access.'],
-      ['Charitable foundations', 'Humanitarian foundations', 'Caritas Ukraine, East SOS, SpivDiia — field mission coordination accounting for flooded roads, bridge closures, and GPS loss.'],
+      ['Charitable foundations', 'Humanitarian foundations', 'Caritas Ukraine, Vostok SOS, SpivDiia — field mission coordination accounting for flooded roads, bridge closures, and GPS loss.'],
       ['Volunteers · Evacuation', 'Frontline evacuation volunteer crews', 'Volunteer teams evacuating civilians from frontline territories—operating under persistent GPS jamming, zero cellular coverage, and damaged roads.'],
     ],
 
@@ -1131,8 +1130,7 @@ export const messages = {
     footerGithub: 'GitHub repository',
     up: 'Back to top',
     close: 'Close',
-    filmCaptions: 'Ukrainian subtitles',
-    videoDialogTitle: 'Aventyr film: one trip from dispatch to repair',
+    videoDialogTitle: 'The Aventyr project and the Berlin demo',
 
     form: {
       title: 'Contact Team Aventyr',
