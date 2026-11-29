@@ -1,0 +1,3 @@
+
+app/src/main/assets/berlin.gpkg filter=lfs diff=lfs merge=lfs -text
+app/src/main/assets/berlin_sample.map filter=lfs diff=lfs merge=lfs -text
