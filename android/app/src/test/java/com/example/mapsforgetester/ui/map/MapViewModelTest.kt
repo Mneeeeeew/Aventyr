@@ -2,6 +2,7 @@ package com.example.mapsforgetester.ui.map
 
 import com.example.mapsforgetester.domain.model.GeoPoint
 import com.example.mapsforgetester.domain.model.GnssInfo
+import com.example.mapsforgetester.domain.model.GnssRejection
 import com.example.mapsforgetester.domain.model.GnssState
 import com.example.mapsforgetester.domain.model.GraphNode
 import com.example.mapsforgetester.domain.model.LocationData
@@ -129,6 +130,29 @@ class MapViewModelTest {
         assertEquals(GeoPoint(43.7384, 7.4246), state.startPoint)
         assertEquals(1L, state.startNode?.id)
         assertNotNull(state.routeResult)
+
+        fakeGnssRepository.emit(GnssInfo(state = GnssState.LOST))
+        testDispatcher.scheduler.advanceUntilIdle()
+        val lostState = viewModel.uiState.value
+        assertNull(lostState.startPoint)
+        assertNull(lostState.routeResult)
+        assertEquals(targetNode, lostState.destinationNode)
+    }
+
+    @Test
+    fun rejectedFixNeverBecomesTheRouteDeparture() = runTest {
+        val viewModel = createViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+        val mock = LocationData(43.7384, 7.4246, 10.0, 2.0f, 1000L, 2000L, isMock = true)
+        fakeGnssRepository.emit(GnssInfo(state = GnssState.DEGRADED, location = mock,
+            rejection = GnssRejection.MOCK_LOCATION))
+        viewModel.selectDestinationNode(GraphNode(2L, 43.7368, 7.4215))
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.buildRouteFromDeviceToDestination()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertNull(viewModel.uiState.value.deviceLocation)
+        assertNull(viewModel.uiState.value.routeResult)
+        assertEquals("Departure location unavailable.", viewModel.uiState.value.routingError)
     }
 
     @Test

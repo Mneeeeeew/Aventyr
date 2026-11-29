@@ -1,0 +1,96 @@
+{
+  "evaluated_at_utc": "2026-11-28T09:00:00+00:00",
+  "simulation": true,
+  "preliminary": true,
+  "conclusion": "Simulation. Flood scenario. A source reports “A possible hazard is visible on the roadway”.",
+  "model": "Qwen3-VL-2B-Instruct-Q4_0",
+  "model_error": null,
+  "routes": [
+    {
+      "route_id": "berlin_flood",
+      "route_name": "Flood scenario",
+      "decision": "caution",
+      "evidence_ids": [
+        "DRONE:frame-Aventyr_Air_03.png"
+      ],
+      "reason": "A hazard warning applies to the route.",
+      "decision_source": "local_llm",
+      "conclusion": "A source reports “A possible hazard is visible on the roadway”.",
+      "llm": {
+        "decision": "caution",
+        "evidence_ids": [
+          "DRONE:frame-Aventyr_Air_03.png"
+        ]
+      },
+      "llm_error": null,
+      "llm_evidence_count": 1,
+      "observations": [
+        {
+          "id": "DRONE:frame-Aventyr_Air_03.png",
+          "kind": "drone",
+          "title": "A possible hazard is visible on the roadway.",
+          "description": "The travel lanes are flooded with water, and there are barriers and a police car on the side of the road. The road is partially blocked by a red and white barrier, and a car is stuck in the water.",
+          "action": "caution",
+          "verified": false,
+          "route_ids": [
+            "berlin_flood"
+          ],
+          "affected_edge_ids": [],
+          "source_ids": [],
+          "source_url": null,
+          "observed_at_utc": "2026-11-28T09:00:00+00:00",
+          "valid_until_utc": "2026-11-29T09:00:00+00:00",
+          "source": "bundled-replay",
+          "simulation": true
+        }
+      ]
+    },
+    {
+      "route_id": "berlin_bridge",
+      "route_name": "Bridge approach scenario",
+      "decision": "review",
+      "evidence_ids": [],
+      "reason": "There are no current observations for the route.",
+      "decision_source": "requires_review",
+      "conclusion": "There are no current observations for the route.",
+      "llm": null,
+      "llm_error": null,
+      "llm_evidence_count": 0,
+      "observations": []
+    },
+    {
+      "route_id": "berlin_detour",
+      "route_name": "Alternative road scenario",
+      "decision": "review",
+      "evidence_ids": [],
+      "reason": "There are no current observations for the route.",
+      "decision_source": "requires_review",
+      "conclusion": "There are no current observations for the route.",
+      "llm": null,
+      "llm_error": null,
+      "llm_evidence_count": 0,
+      "observations": []
+    }
+  ],
+  "drone_frames": [
+    {
+      "id": "DRONE:frame-Aventyr_Air_03.png",
+      "file": "frame-Aventyr_Air_03.png",
+      "image_path": "../../Aventyr_Air_10_Frames/Aventyr_Air_03.png",
+      "simulation": true,
+      "route_ids": [
+        "berlin_flood"
+      ],
+      "affected_edge_ids": [],
+      "observed_at_utc": "2026-11-28T09:00:00+00:00",
+      "valid_until_utc": null,
+      "condition": "visible_hazard",
+      "description": "A possible hazard is visible on the roadway.",
+      "visual_cue_en": "The travel lanes are flooded with water, and there are barriers and a police car on the side of the road. The road is partially blocked by a red and white barrier, and a car is stuck in the water.",
+      "error": null,
+      "capture_id": "Aventyr_Air_03",
+      "source": "bundled-replay",
+      "coordinates": null
+    }
+  ]
+}

@@ -15,9 +15,17 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/aventyr_loopback"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MapsForgeTester">
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.landmark-photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/landmark_photos" />
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"

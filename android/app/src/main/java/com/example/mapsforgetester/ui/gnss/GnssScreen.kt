@@ -114,6 +114,10 @@ fun GnssScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
 
+                    gnssInfo.rejection?.let { rejection ->
+                        Text(rejection.message, color = MaterialTheme.colorScheme.error)
+                    }
+
                     val loc = gnssInfo.location
                     if (loc != null) {
                         Text(

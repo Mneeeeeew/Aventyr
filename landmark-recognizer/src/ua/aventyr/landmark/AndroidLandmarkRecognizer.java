@@ -22,7 +22,8 @@ public final class AndroidLandmarkRecognizer implements Closeable {
     }
 
     public static AndroidLandmarkRecognizer open(Context context, File pack) throws IOException, OrtException, JSONException {
-        return open(context, pack, 0.55f, 0.04f);
+        return open(context, pack, LandmarkRecognizer.DEFAULT_MIN_SIMILARITY,
+                LandmarkRecognizer.DEFAULT_MIN_MARGIN);
     }
 
     public static AndroidLandmarkRecognizer open(Context context, File pack, float minSimilarity, float minMargin)

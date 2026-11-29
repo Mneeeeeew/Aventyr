@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.mapsforgetester.domain.model.GeoPoint
+import com.example.mapsforgetester.domain.model.GnssState
 import com.example.mapsforgetester.domain.model.GraphNode
 import com.example.mapsforgetester.domain.model.GraphState
 import com.example.mapsforgetester.domain.model.MapFileState
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * ViewModel managing UI state for the map screen, routing algorithm execution, GNSS, and motion sensors.
@@ -38,6 +40,7 @@ class MapViewModel(
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
     private var hasCenteredOnLaunch = false
+    private var routeGeneration = 0
 
     init {
         loadMapFile()
@@ -59,23 +62,33 @@ class MapViewModel(
         }
     }
 
+    fun pauseLocationMonitoring() = gnssRepository.stopMonitoring()
+
     private fun observeGnssAndSensors() {
         viewModelScope.launch {
             launch {
                 gnssRepository.gnssInfo.collect { info ->
                     _uiState.update { current ->
-                        val staticBerlin = GeoPoint(52.5200, 13.4050)
-                        val rawLocation = info.location?.let {
+                        val fix = info.location?.takeIf { info.state == GnssState.VALID && info.rejection == null }?.let {
                             GeoPoint(it.latitude, it.longitude)
-                        } ?: staticBerlin
+                        }
+                        val onMap = fix != null && current.mapBoundingBox?.contains(fix.latitude, fix.longitude) != false
+                        val clearDeviceRoute = current.usesDeviceDeparture && !onMap
+                        if (clearDeviceRoute) routeGeneration++
 
                         current.copy(
                             gnssInfo = info,
-                            deviceLocation = rawLocation,
-                            isDeviceLocationOnMap = true,
-                            centerPoint = if (!hasCenteredOnLaunch) {
+                            deviceLocation = fix,
+                            isDeviceLocationOnMap = onMap,
+                            startPoint = if (clearDeviceRoute) null else current.startPoint,
+                            startNode = if (clearDeviceRoute) null else current.startNode,
+                            usesDeviceDeparture = current.usesDeviceDeparture && !clearDeviceRoute,
+                            routeResult = if (clearDeviceRoute) null else current.routeResult,
+                            isRouting = current.isRouting && !clearDeviceRoute,
+                            routingError = if (clearDeviceRoute) "GNSS fix unavailable. Select a departure point." else current.routingError,
+                            centerPoint = if (!hasCenteredOnLaunch && onMap) {
                                 hasCenteredOnLaunch = true
-                                rawLocation
+                                fix
                             } else current.centerPoint
                         )
                     }
@@ -117,7 +130,9 @@ class MapViewModel(
                     mapFileState = state,
                     mapBoundingBox = bbox,
                     centerPoint = mapCenter,
-                    isDeviceLocationOnMap = true
+                    isDeviceLocationOnMap = current.deviceLocation?.let {
+                        bbox?.contains(it.latitude, it.longitude) != false
+                    } == true
                 )
             }
         }
@@ -159,10 +174,13 @@ class MapViewModel(
             val currentState = _uiState.value
             when {
                 currentState.startPoint == null -> {
+                    routeGeneration++
                     _uiState.update {
                         it.copy(
                             startPoint = point,
                             startNode = nearestNode,
+                            usesDeviceDeparture = false,
+                            isRouting = false,
                             routeResult = null,
                             routingError = null
                         )
@@ -183,10 +201,13 @@ class MapViewModel(
                 }
                 else -> {
                     // Reset and set new start point
+                    routeGeneration++
                     _uiState.update {
                         it.copy(
                             startPoint = point,
                             startNode = nearestNode,
+                            usesDeviceDeparture = false,
+                            isRouting = false,
                             destinationPoint = null,
                             destinationNode = null,
                             routeResult = null,
@@ -200,9 +221,11 @@ class MapViewModel(
 
     private fun calculateRoute(start: GraphNode, target: GraphNode) {
         val graph = _uiState.value.roadGraph ?: return
-        viewModelScope.launch(defaultDispatcher) {
-            _uiState.update { it.copy(isRouting = true, routingError = null) }
-            val result = routingAlgorithm.findPath(graph, start.id, target.id)
+        val generation = ++routeGeneration
+        _uiState.update { it.copy(isRouting = true, routingError = null) }
+        viewModelScope.launch {
+            val result = withContext(defaultDispatcher) { routingAlgorithm.findPath(graph, start.id, target.id) }
+            if (generation != routeGeneration) return@launch
             _uiState.update { current ->
                 if (result != null) {
                     current.copy(
@@ -231,12 +254,14 @@ class MapViewModel(
 
     fun selectDestinationNode(node: GraphNode, displayName: String? = null) {
         viewModelScope.launch {
+            routeGeneration++
             _uiState.update { current ->
                 current.copy(
                     destinationPoint = node.geoPoint,
                     destinationNode = node,
                     selectedDestinationName = displayName ?: "Node #${node.id}",
                     isSearchOverlayOpen = false,
+                    isRouting = false,
                     routeResult = null,
                     routingError = null
                 )
@@ -246,6 +271,7 @@ class MapViewModel(
 
     fun buildRouteFromDeviceToDestination() {
         viewModelScope.launch {
+            val generation = routeGeneration
             val currentState = _uiState.value
             val destNode = currentState.destinationNode ?: currentState.destinationPoint?.let {
                 graphRepository.findNearestNode(it)
@@ -256,11 +282,12 @@ class MapViewModel(
             }
 
             // Departure is device location by default; fallback to existing startPoint/startNode
-            val departureLocation = currentState.deviceLocation ?: currentState.startPoint
+            val deviceDeparture = currentState.deviceLocation?.takeIf { currentState.isDeviceLocationOnMap }
+            val departureLocation = deviceDeparture ?: currentState.startPoint.takeUnless { currentState.usesDeviceDeparture }
             val startNode = if (departureLocation != null) {
                 graphRepository.findNearestNode(departureLocation)
             } else {
-                currentState.startNode
+                currentState.startNode.takeUnless { currentState.usesDeviceDeparture }
             }
 
             if (startNode == null) {
@@ -268,10 +295,18 @@ class MapViewModel(
                 return@launch
             }
 
+            if (generation != routeGeneration) return@launch
+            if (deviceDeparture != null &&
+                (_uiState.value.deviceLocation == null || !_uiState.value.isDeviceLocationOnMap)) {
+                _uiState.update { it.copy(routingError = "GNSS fix unavailable. Select a departure point.") }
+                return@launch
+            }
+
             _uiState.update { current ->
                 current.copy(
                     startPoint = departureLocation,
                     startNode = startNode,
+                    usesDeviceDeparture = deviceDeparture != null,
                     destinationNode = destNode
                 )
             }
@@ -281,10 +316,12 @@ class MapViewModel(
     }
 
     fun clearSelectedPoints() {
+        routeGeneration++
         _uiState.update {
             it.copy(
                 startPoint = null,
                 startNode = null,
+                usesDeviceDeparture = false,
                 destinationPoint = null,
                 destinationNode = null,
                 selectedDestinationName = null,

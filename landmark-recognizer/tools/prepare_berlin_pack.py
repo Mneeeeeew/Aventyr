@@ -74,7 +74,10 @@ def main() -> None:
             filename = f'{landmark_id.lower()}-{number}.png'
             save_photo(photos, number, refs / filename)
             filenames.append(filename)
-        catalogue['landmarks'].append({'id': landmark_id, 'name': name, 'segments': [], 'photos': filenames})
+        entry = {'id': landmark_id, 'name': name, 'segments': [], 'photos': filenames}
+        if landmark_id == 'BRANDENBURG_GATE':
+            entry['min_similarity'] = 0.70
+        catalogue['landmarks'].append(entry)
         test_cases.extend((number, landmark_id) for number in test_ids)
     (refs.parent / 'catalogue.json').write_text(json.dumps(catalogue, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     test_cases.extend((number, 'UNKNOWN') for number in NEGATIVES)

@@ -22,6 +22,8 @@ import java.util.Set;
 
 /** DINOv2 retrieves one landmark. Qwen verifies its best reference image. */
 public final class LandmarkRecognizer implements Closeable {
+    public static final float DEFAULT_MIN_SIMILARITY = 0.55f;
+    public static final float DEFAULT_MIN_MARGIN = 0.05f;
     private static final int INPUT_SIZE = 224;
     private static final float[] MEAN = {0.485f, 0.456f, 0.406f};
     private static final float[] STD = {0.229f, 0.224f, 0.225f};
@@ -119,11 +121,13 @@ public final class LandmarkRecognizer implements Closeable {
         final String id;
         final Set<String> segments;
         final List<Reference> references;
+        final float minSimilarity;
 
-        Landmark(String id, Set<String> segments, List<Reference> references) {
+        Landmark(String id, Set<String> segments, List<Reference> references, float minSimilarity) {
             this.id = id;
             this.segments = segments;
             this.references = references;
+            this.minSimilarity = minSimilarity;
         }
     }
 
@@ -175,6 +179,8 @@ public final class LandmarkRecognizer implements Closeable {
             JSONObject row = rows.getJSONObject(i);
             String id = row.getString("id");
             if (id.trim().isEmpty() || !ids.add(id)) throw new IOException("Invalid or duplicate landmark ID: " + id);
+            double floor = row.has("min_similarity") ? row.getDouble("min_similarity") : 0.0;
+            if (!(floor >= 0.0 && floor <= 1.0)) throw new IOException("Invalid similarity threshold for " + id);
             Set<String> segments = new HashSet<>();
             JSONArray entries = row.optJSONArray("segments");
             if (entries != null) {
@@ -191,7 +197,7 @@ public final class LandmarkRecognizer implements Closeable {
                 Frame frame = codec.read(image).fit(768, 768);
                 refs.add(new Reference(frame.fit(206, 220), features(frame)));
             }
-            result.add(new Landmark(id, segments, refs));
+            result.add(new Landmark(id, segments, refs, (float) floor));
         }
         return result;
     }
@@ -227,7 +233,9 @@ public final class LandmarkRecognizer implements Closeable {
         }
         if (bestLandmark == null) return new Result(Status.NO_CANDIDATE, null, null, null, started);
         Float margin = Float.isFinite(secondScore) ? score - secondScore : null;
-        if (score < minSimilarity) return new Result(Status.LOW_SIMILARITY, bestLandmark, score, margin, started);
+        if (score < Math.max(minSimilarity, bestLandmark.minSimilarity)) {
+            return new Result(Status.LOW_SIMILARITY, bestLandmark, score, margin, started);
+        }
         if (margin != null && margin < minMargin) return new Result(Status.AMBIGUOUS, bestLandmark, score, margin, started);
         Status status;
         try {

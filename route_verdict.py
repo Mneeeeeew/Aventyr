@@ -75,7 +75,9 @@ BERLIN_ROUTES = (
     ("R2", "Liebknechtbrücke", "Liebknechtbrücke"),
     ("R3", "Breite Straße", "Breite Straße"),
 )
-QWEN = ROOT / "work" / "landmark-check" / "qwen"
+QWEN = Path(os.environ.get("AVENTYR_MODEL_DIR", ROOT / "models"))
+if "AVENTYR_MODEL_DIR" not in os.environ and not QWEN.is_dir():
+    QWEN = ROOT / "work" / "landmark-check" / "qwen"
 SERVER = QWEN / "runtime" / "llama-server.exe"
 WEIGHTS = QWEN / "0.8b" / "Qwen3.5-0.8B-Q4_0.gguf"
 AIR_WEIGHTS = QWEN / "2b" / "Qwen3-VL-2B-Instruct-Q4_0.gguf"

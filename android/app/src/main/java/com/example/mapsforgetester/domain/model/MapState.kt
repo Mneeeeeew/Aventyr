@@ -30,9 +30,10 @@ data class MapUiState(
     val graphState: GraphState = GraphState.Loading,
     val centerPoint: GeoPoint = GeoPoint(52.5200, 13.4050), // Default center (Berlin)
     val mapBoundingBox: BoundingBox? = null,
-    val deviceLocation: GeoPoint? = GeoPoint(52.5200, 13.4050), // Static Berlin device location
-    val isDeviceLocationOnMap: Boolean = true,
+    val deviceLocation: GeoPoint? = null,
+    val isDeviceLocationOnMap: Boolean = false,
     val startPoint: GeoPoint? = null,
+    val usesDeviceDeparture: Boolean = false,
     val destinationPoint: GeoPoint? = null,
     val startNode: GraphNode? = null,
     val destinationNode: GraphNode? = null,
@@ -41,20 +42,9 @@ data class MapUiState(
     val isRouting: Boolean = false,
     val routingError: String? = null,
     val zoomLevel: Byte = 16,
-    val gnssInfo: GnssInfo = GnssInfo(
-        state = GnssState.VALID,
-        isInitialDefaultState = false,
-        location = LocationData(
-            latitude = 52.5200,
-            longitude = 13.4050,
-            altitude = 34.0,
-            accuracy = 2.0f,
-            time = 1000L,
-            elapsedRealtimeNanos = 2000L
-        )
-    ),
+    val gnssInfo: GnssInfo = GnssInfo(state = GnssState.LOST, isInitialDefaultState = false),
     val motionData: MotionData = MotionData(),
-    val hasLocationPermission: Boolean = true,
+    val hasLocationPermission: Boolean = false,
     val isDarkTheme: Boolean = false,
     val isSearchOverlayOpen: Boolean = false,
     val selectedDestinationName: String? = null

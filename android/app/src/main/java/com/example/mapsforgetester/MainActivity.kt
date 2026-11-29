@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.mapsforgetester.data.repository.GnssRepositoryImpl
 import com.example.mapsforgetester.data.repository.GraphRepositoryImpl
@@ -22,12 +23,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var viewModel: MapViewModel
 
     private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (::viewModel.isInitialized) {
-            viewModel.updateLocationPermission(isGranted)
-        }
-    }
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { refreshLocationPermission() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,11 +34,6 @@ class MainActivity : ComponentActivity() {
         val graphRepository = GraphRepositoryImpl(applicationContext)
         val gnssRepository = GnssRepositoryImpl(applicationContext)
         val motionSensorRepository = MotionSensorRepositoryImpl(applicationContext)
-
-        val hasLocationPermission = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
 
         setContent {
             val vm: MapViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
@@ -56,8 +48,8 @@ class MainActivity : ComponentActivity() {
 
             val uiState by vm.uiState.collectAsStateWithLifecycle()
 
-            androidx.compose.runtime.LaunchedEffect(hasLocationPermission) {
-                vm.updateLocationPermission(hasLocationPermission)
+            androidx.compose.runtime.LaunchedEffect(vm) {
+                refreshLocationPermission()
             }
 
             MapsForgeTesterTheme(darkTheme = uiState.isDarkTheme) {
@@ -65,8 +57,29 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        if (!hasLocationPermission) {
-            requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (!hasFineLocation()) {
+            requestPermissionLauncher.launch(arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION
+            ))
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        if (::viewModel.isInitialized) viewModel.updateLocationPermission(hasFineLocation())
+    }
+
+    override fun onStop() {
+        if (::viewModel.isInitialized) viewModel.pauseLocationMonitoring()
+        super.onStop()
+    }
+
+    private fun refreshLocationPermission() {
+        if (::viewModel.isInitialized && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            viewModel.updateLocationPermission(hasFineLocation())
+        }
+    }
+
+    private fun hasFineLocation() = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
 }

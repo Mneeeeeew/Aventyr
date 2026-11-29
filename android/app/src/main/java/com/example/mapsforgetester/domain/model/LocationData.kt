@@ -6,5 +6,6 @@ data class LocationData(
     val altitude: Double,
     val accuracy: Float,
     val time: Long,
-    val elapsedRealtimeNanos: Long
+    val elapsedRealtimeNanos: Long,
+    val isMock: Boolean = false
 )

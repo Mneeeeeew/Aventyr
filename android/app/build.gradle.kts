@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val landmarkDeps = rootProject.layout.projectDirectory.dir("landmark-deps")
+
 android {
     namespace = "com.example.mapsforgetester"
     compileSdk {
@@ -11,12 +13,14 @@ android {
 
     defaultConfig {
         applicationId = "com.example.mapsforgetester"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk { abiFilters += "arm64-v8a" }
     }
 
     buildTypes {
@@ -27,8 +31,10 @@ android {
         }
     }
     androidResources {
-        noCompress("gpkg", "map")
+        noCompress("gpkg", "map", "gguf", "onnx")
     }
+    packaging { jniLibs.useLegacyPackaging = true }
+    sourceSets.getByName("main").assets.srcDir(landmarkDeps.dir("assets"))
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -40,6 +46,7 @@ android {
 }
 
 dependencies {
+    implementation(files(landmarkDeps.file("aventyr-landmark.aar"), landmarkDeps.file("onnxruntime-android-1.28.0.aar")))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

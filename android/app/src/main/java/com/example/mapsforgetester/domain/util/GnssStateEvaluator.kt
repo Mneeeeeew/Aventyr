@@ -24,7 +24,7 @@ class GnssStateEvaluator(
             ageMillis
         }
 
-        if (effectiveAgeMillis > maxFixAgeMillis) {
+        if (effectiveAgeMillis !in 0..maxFixAgeMillis) {
             return GnssState.LOST
         }
 

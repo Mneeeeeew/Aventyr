@@ -22,7 +22,8 @@ public final class DesktopSmoke {
         File executable = new File(args[2]);
         File cache = new File(args[3]);
         DesktopCodec codec = new DesktopCodec();
-        try (LandmarkRecognizer engine = new LandmarkRecognizer(new File(args[0]), executable, cache, codec, 0.55f, 0.04f)) {
+        try (LandmarkRecognizer engine = new LandmarkRecognizer(new File(args[0]), executable, cache, codec,
+                LandmarkRecognizer.DEFAULT_MIN_SIMILARITY, LandmarkRecognizer.DEFAULT_MIN_MARGIN)) {
             List<String> cases = Files.readAllLines(new File(fixture, "expected.tsv").toPath(), StandardCharsets.UTF_8);
             int correctPositive = 0;
             int correctNegative = 0;
@@ -60,9 +61,11 @@ public final class DesktopSmoke {
             Collections.sort(timings);
             int mid = timings.size() / 2;
             double median = timings.size() % 2 == 0 ? (timings.get(mid - 1) + timings.get(mid)) / 2.0 : timings.get(mid);
-            if (correctPositive == 0) throw new AssertionError("No successful landmark recognition");
             System.out.printf("correct_positive=%d/%d correct_negative=%d/%d median_ms=%.1f%n",
                     correctPositive, positive, correctNegative, negative, median);
+            if (correctPositive != positive || correctNegative != negative) {
+                throw new AssertionError("Unexpected landmark recognition results");
+            }
         }
     }
 

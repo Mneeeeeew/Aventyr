@@ -15,6 +15,7 @@
     {
       "id": "BRANDENBURG_GATE",
       "name": "Brandenburger Tor / Бранденбургские ворота",
+      "min_similarity": 0.70,
       "segments": [],
       "photos": [
         "brandenburg_gate-93.png",

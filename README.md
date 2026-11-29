@@ -8,11 +8,22 @@ Aventyr helps dispatchers assess road conditions from available observations and
 
 | Module | What it does |
 | --- | --- |
+| [Android navigation](android/) | Uses the Berlin map and road graph offline, checks GNSS fixes, recognizes landmarks in local photos, and opens route-assessment reports. |
 | [Landmark recognition](landmark-recognizer/) | Android library callable from Kotlin. DINOv2-small finds the closest reference image and Qwen3.5‑0.8B verifies the match. |
 | [Route assessment](route_verdict.py) | Python CLI compares route alternatives against reports and hazard areas. It returns a preliminary assessment and the observation IDs behind it. |
 | [Aventyr AIR](air_capture.py) | Captures aerial photos and their metadata for local road inspection. The bundled simulation runs through the same capture and analysis pipeline. |
 
+### Offline demo on a phone
+
+1. Install `Aventyr-Berlin-ARM64.apk` on an ARM64 phone with Android 8.0 or newer. The pilot APK has a debug signature. The offline Berlin map, road graph, reference photos, and recognition models are included. [Download the pilot release](https://github.com/Mneeeeeew/Aventyr/releases/tag/berlin-pilot-v0.1.0)
+2. Give Aventyr precise location permission to demonstrate GNSS. If GNSS becomes unavailable, select a departure point on the map. In **Evidence**, take or choose a photo to identify a possible landmark for manual orientation. Allow about 0.8 GB of additional space for the first recognition run.
+3. To show the route assessment, copy `routes.json` to the phone and open it with **Evidence → Open Aventyr report**. [Sample Berlin report](berlin/validation/routes.json)
+
+The phone demo runs offline on its own. Use the Windows package to generate new route assessments or run Aventyr AIR. The web release includes `Aventyr.html` for the offline browser demo. [Android build instructions](android/README.md)
+
 ### Landmark recognition on Android
+
+The Android app bundles local recognition on its Evidence tab. For SDK integration outside the app, use the library workflow below.
 
 1. Download the [Berlin build for Android ARM64](https://github.com/Mneeeeeew/Aventyr/releases/tag/berlin-android-v1.0.0). The ZIP includes both AARs, local models, and the `pack/` directory with the reference images.
 2. Add both AARs to the app module. Set `minSdk = 26` and use `arm64-v8a`. Enable `packaging.jniLibs.useLegacyPackaging` so Android extracts the native runtime. Set the app's `android:networkSecurityConfig` to `@xml/aventyr_loopback`, or allow cleartext traffic to `127.0.0.1` in your existing config. [Loopback configuration](landmark-recognizer/android/aventyr_loopback.xml)
@@ -62,7 +73,7 @@ For a camera integration, call `record_frame()` from the device adapter or run `
 
 ### Validation
 
-On a laptop CPU, the recognizer matched **6 of 6** Berlin frames containing a landmark and rejected **3 of 4** frames without one. It incorrectly identified Brandenburg Gate in one frame. Median processing time was **1.34 s** per frame. A Galaxy M34 benchmark is pending. [Per-frame results](berlin/validation/desktop-results.tsv)
+The November pilot passed two runs of 33 Android JVM tests, including mock-location flags, abrupt coordinate jumps, stale fixes, and route invalidation after GNSS loss. Windows CPU recognition matched **6 of 6** original landmark frames and rejected **41 of 41** frames without a catalogue landmark across three sets. It matched **5 of 6** dimmed variants. Phone and RF validation remain pending. [Test scope and results](berlin/validation/PILOT.md)
 
 ## Українська
 
@@ -70,9 +81,18 @@ Aventyr допомагає диспетчерам оцінювати дорож�
 
 | Модуль | Що робить |
 | --- | --- |
+| [Навігація Android](android/) | Використовує офлайн-карту й дорожній граф Берліна, перевіряє позиції GNSS, розпізнає орієнтири на фото та відкриває звіти про маршрути. |
 | [Розпізнавання орієнтирів](landmark-recognizer/) | Android-бібліотека для виклику з Kotlin. DINOv2-small знаходить найближче еталонне зображення, а Qwen3.5‑0.8B перевіряє збіг. |
 | [Оцінювання маршрутів](route_verdict.py) | Консольний застосунок на Python зіставляє варіанти маршрутів із повідомленнями та зонами небезпеки. Повертає попередню оцінку й ідентифікатори спостережень, на яких вона ґрунтується. |
 | [Aventyr AIR](air_capture.py) | Приймає аерокадри з метаданими для локального огляду доріг. Запис і аналіз демонстраційних кадрів відбуваються за тією ж схемою. |
+
+### Офлайн-демонстрація на телефоні
+
+1. Установіть `Aventyr-Berlin-ARM64.apk` на телефон ARM64 з Android 8.0 або новішим. APK пілотної збірки має налагоджувальний підпис. Офлайн-карта Берліна, дорожній граф, еталонні фото та моделі розпізнавання входять до APK. [Завантажити пілотний випуск](https://github.com/Mneeeeeew/Aventyr/releases/tag/berlin-pilot-v0.1.0)
+2. Для демонстрації GNSS надайте дозвіл на точне місцерозташування. У разі втрати GNSS виберіть точку відправлення на карті. На вкладці **Evidence** зробіть або виберіть фото, щоб визначити ймовірний орієнтир для ручної навігації. Для першого розпізнавання залиште близько 0,8 ГБ додаткового вільного місця.
+3. Щоб показати оцінку маршрутів, скопіюйте `routes.json` на телефон і відкрийте його через **Evidence → Open Aventyr report**. [Приклад берлінського звіту](berlin/validation/routes.json)
+
+Демонстрація на телефоні працює самостійно та офлайн. Пакет Windows потрібен для створення нових оцінок маршрутів і запуску Aventyr AIR. Файл `Aventyr.html` з вебзбірки відкриває офлайн-демонстрацію в браузері. [Інструкція зі збирання Android](android/README.md)
 
 ### Розпізнавання орієнтирів на Android
 
@@ -124,4 +144,4 @@ python air_capture.py analyze work/air-replay --frame Aventyr_Air_03 --lang uk -
 
 ### Результати перевірки
 
-На CPU ноутбука розпізнавач правильно визначив орієнтир на **6 із 6** берлінських кадрів і відхилив **3 із 4** кадрів без цілі. На одному кадрі він помилково визначив Бранденбурзькі ворота. Медіанний час обробки — **1,34 с** на кадр. Вимірювання на Galaxy M34 ще попереду. [Результати за кадрами](berlin/validation/desktop-results.tsv)
+Листопадова пілотна збірка двічі пройшла 33 JVM-тести Android. Перевірено позначені Android тестові позиції, різкі стрибки координат, застарілі позиції та скидання маршруту від пристрою після втрати GNSS. На CPU Windows розпізнавач правильно визначив орієнтири на **6 із 6** вихідних кадрів, відхилив **41 із 41** кадру без орієнтира з каталогу в трьох наборах і розпізнав **5 із 6** затемнених варіантів. Перевірка на телефоні та з радіосигналом ще попереду. [Умови й результати перевірки](berlin/validation/PILOT.md)
