@@ -342,7 +342,24 @@ function render() {
         </div>
       </section>
 
-      <section class="section-band band-surface deferred-section" id="investors">
+      <section class="section-band band-surface deferred-section" id="roadmap">
+        <div class="container">
+          <header class="section-head">
+            <h2>${m.roadmapTitle}</h2>
+            <p>${m.roadmapLead}</p>
+          </header>
+
+          <ol class="roadmap-steps" role="list">
+            ${m.roadmap.map(([period, stage, desc], i) => `
+              <li class="roadmap-step" ${i === 0 ? 'data-current="true"' : ''}>
+                <div class="roadmap-meta"><strong>${period}</strong><span>${stage}</span></div>
+                <p>${desc}</p>
+              </li>`).join('')}
+          </ol>
+        </div>
+      </section>
+
+      <section class="section-band deferred-section" id="investors">
         <div class="container">
           <header class="section-head">
             <h2>${m.investorsTitle}</h2>
@@ -350,17 +367,6 @@ function render() {
           </header>
 
           <div class="investors-grid">
-            <div>
-              <h3>${m.roadmapHeading}</h3>
-              <ol class="roadmap-list" role="list">
-                ${m.roadmap.map(([period, stage, desc]) => `
-                  <li>
-                    <div class="roadmap-meta"><strong>${period}</strong><span>${stage}</span></div>
-                    <p>${desc}</p>
-                  </li>`).join('')}
-              </ol>
-            </div>
-
             <div class="economics-col">
               <h3>${m.economicsHeading}</h3>
               <dl class="economics-list">
@@ -371,14 +377,41 @@ function render() {
                 <button type="button" class="btn btn-outline" data-contact="0">${m.pilotCta}</button>
               </div>
             </div>
+
+            <div class="tranches-col">
+              <h3>${m.tranchesHeading}</h3>
+              <ol class="tranche-list" role="list">
+                ${m.tranches.map(([label, amount, desc]) => `
+                  <li>
+                    <div class="tranche-head"><strong>${label}</strong><span class="mono-num">${amount}</span></div>
+                    <p>${desc}</p>
+                  </li>`).join('')}
+              </ol>
+            </div>
+          </div>
+
+          <div class="partners-block" id="partners">
+            <div class="partners-head">
+              <h3>${m.partnersHeading}</h3>
+              <p>${m.partnersNote}</p>
+            </div>
+            <ul class="partners-grid" role="list">
+              ${m.partners.map(([sector, org, fit]) => `
+                <li class="partner-card">
+                  <span class="partner-sector">${sector}</span>
+                  <h4>${org}</h4>
+                  <p>${fit}</p>
+                </li>`).join('')}
+            </ul>
           </div>
         </div>
       </section>
 
-      <section class="section-band deferred-section" id="team">
+      <section class="section-band band-surface deferred-section" id="team">
         <div class="container">
           <header class="section-head">
             <h2>${m.teamTitle}</h2>
+            <p>${m.teamLead}</p>
           </header>
           <div class="team-grid">
             ${people.map((p, i) => `
@@ -387,7 +420,8 @@ function render() {
                   <img src="${media(p.file + '.jpg')}" alt="${locale === 'uk' ? p.uk : p.en}" loading="lazy" width="480" height="590">
                 </div>
                 <h3>${locale === 'uk' ? p.uk : p.en}</h3>
-                <p>${m.roles[i]}</p>
+                <p class="team-role">${m.teamMembers[i].role}</p>
+                <p class="team-bio">${m.teamMembers[i].bio}</p>
               </article>`).join('')}
           </div>
         </div>

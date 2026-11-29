@@ -8,7 +8,7 @@ export const links = {
 
 export const people = [
   { file: 'danylo', uk: 'Данило Барбашов', en: 'Danylo Barbashov' },
-  { file: 'anastasia', uk: 'Анастасія', en: 'Anastasia' },
+  { file: 'anastasia', uk: 'Настя Савчук', en: 'Nastia Savchuk' },
   { file: 'daria', uk: 'Дарія Домбровська', en: 'Daria Dombrovska' },
   { file: 'dasha', uk: 'Дарія Скориніна', en: 'Daria Skorynina' },
 ]
@@ -150,8 +150,9 @@ export const messages = {
       ['#vision', 'Android SDK'],
       ['#verdict', 'Оцінка маршрутів'],
       ['#dispatches', 'Стрічка джерел'],
-      ['#air', 'Аерозйомка'],
+      ['#roadmap', 'Дорожня карта'],
       ['#investors', 'Інвесторам'],
+      ['#team', 'Команда'],
     ],
     headerAction: 'Зв’язатися',
 
@@ -295,30 +296,62 @@ export const messages = {
     cassiniText: 'Проєкт представлено на 12-му хакатоні CASSINI (27–29 листопада 2026 року, напрям «Кризове реагування та цивільна стійкість»).',
     cassiniLink: 'Сторінка хакатону CASSINI',
 
-    investorsTitle: 'Дорожня карта та фінансування пілота',
-    investorsLead: 'Aventyr орієнтований на комунальні та критичні автопарки на Android (водоканали, енерго- й газомережі), де на відміну від безкоштовних споживчих додатків під iOS є прямий економічний запит на надійний доїзд бригад.',
-    roadmapHeading: 'Етапи реалізації',
+    roadmapTitle: 'Дорожня карта реалізації',
+    roadmapLead: 'Покроковий перехід від робочого хакатонного прототипу та Android ARM64 SDK до перших платних пілотів із комунальними автопарками.',
     roadmap: [
       ['Зараз', 'Готово', 'Реліз Android ARM64 Berlin Package (DINOv2 + Qwen3.5), локальний route_verdict.py, сценарій Берліна та симуляція Aventyr AIR.'],
-      ['Місяці 1–3', 'Транш 45 000 € (старт)', 'Об’єднання AAR із навігаційним додатком, замір затримки на Galaxy M34, імпорт пакетів і 20 повторних прогонів.'],
+      ['Місяці 1–3', 'Android MVP · 20 прогонів', 'Об’єднання AAR із навігаційним додатком, замір затримки на Galaxy M34, імпорт пакетів і 20 повторних калібрувальних прогонів.'],
       ['Місяці 4–6', 'Перше впровадження', '20 парних виїздів із диспетчером і бригадою водоканалу. Ціль — 40 оплачуваних машин до 6-го місяця.'],
-      ['Місяці 7–12', 'Транш 30 000 € + 15 000 €', 'Керування пристроями, оновлення карт і хмарний розбір журналів. Ціль — 160 авто у 4 операторів, беззбитковість на 19-му місяці.'],
+      ['Місяці 7–12', 'Масштабування автопарків', 'Керування пристроями, оновлення карт і розбір журналів. Ціль — 160 авто у 4 операторів, беззбитковість на 19-му місяці.'],
     ],
+
+    investorsTitle: 'Інвестиції та економіка пілота',
+    investorsLead: 'Aventyr орієнтований на комунальні та критичні автопарки на Android (водоканали, енерго- й газомережі), де на відміну від безкоштовних споживчих додатків під iOS є прямий економічний запит на надійний доїзд бригад.',
     economicsHeading: 'Параметри раунду та підписки',
     economicsRows: [
-      ['Запит після хакатону', '90 000 € у три транші (45 000 € / 30 000 € / 15 000 €) за виконанням контрольних точок.'],
+      ['Запит після хакатону', '90 000 € у три транші, прив’язані до вимірюваних інженерних і пілотних результатів.'],
       ['Тарифи B2B SaaS', '19 € (Базова), 29 € (Профі) або 49 € (Корпоративна) за машину на місяць; мінімум 20 авто на договір. Окремо — локальна Enterprise-ліцензія.'],
       ['Критерії приймання пілоту', 'Скорочення медіанного часу підготовки маршруту на 20%, відсутність зростання хибних підказок і відновлення ведення щонайменше у 18 із 20 сценаріїв втрати GNSS.'],
+    ],
+    tranchesHeading: 'Структура траншів (90 000 €)',
+    tranches: [
+      ['Транш 1', '45 000 €', 'Місяці 1–3: інтеграція AAR у клієнт Android, замір на Galaxy M34, 20 калібрувальних прогонів.'],
+      ['Транш 2', '30 000 €', 'Місяці 4–6: 20 парних виїздів із комунальною бригадою та перші 40 оплачуваних авто.'],
+      ['Транш 3', '15 000 €', 'Місяці 7–12: оновлення карт, керування пристроями й вихід на 160 авто у 4 операторів.'],
     ],
     investorCta: 'Обговорити інвестиції',
     pilotCta: 'Запросити пілот для автопарку',
 
-    teamTitle: 'Команда Aventyr',
-    roles: [
-      'Маршрутизація та інтеграція модулів',
-      'Комп’ютерний зір і каталог орієнтирів',
-      'Android-навігація та супутникове позиціонування',
-      'Геопросторові дані та сценарій виїзду',
+    partnersHeading: 'Потенційні клієнти та пілотні партнери',
+    partnersNote: 'Нижче наведено реальних комунальних і кризових операторів, чий профіль автопарків відповідає архітектурі Aventyr (цільові партнери для пілотів, не чинні контракти).',
+    partners: [
+      ['Водоканал · Берлін', 'Berliner Wasserbetriebe (BWB)', 'Аварійні бригади водопостачання й каналізації у центрі Берліна — прямий збіг зі сценарієм підтоплень і перекриттів у Мітте.'],
+      ['Електромережі · Берлін', 'Stromnetz Berlin', 'Обслуговування понад 35 000 км розподільчих мереж столиці з потребою швидкого доїзду ремонтних екіпажів за будь-яких перекриттів.'],
+      ['Цивільний захист · Німеччина', 'THW (Technisches Hilfswerk)', 'Федеральна служба технічної допомоги при повенях, пошкодженнях мостів і кризовій логістиці в містах ЄС.'],
+      ['Водопостачання · Україна', 'Київводоканал / Львівводоканал', 'Комунальні автопарки на Android, які щодня працюють в умовах періодичної деградації GNSS та аварійних перекриттів.'],
+      ['Енергомережі · Україна', 'ДТЕК Мережі', 'Виїзні ремонтні бригади розподільчих електромереж, для яких офлайн-навігація й перевірка проїзності скорочують час відновлення.'],
+      ['Міська інфраструктура · Берлін', 'Berliner Stadtreinigung (BSR)', 'Великий муніципальний спецтранспорт із планшетами в кабіні, що залежить від актуальної проїзності мостів і центральних артерій.'],
+    ],
+
+    teamTitle: 'Про нашу команду',
+    teamLead: 'Ми — команда студентів, яка поєднує досвід у машинному навчанні, комп’ютерному зорі, навігаційних системах, геопросторовому аналізі даних і мобільній розробці для створення застосунку Aventyr.',
+    teamMembers: [
+      {
+        role: 'Team Lead · ML-інженер · спеціаліст із БпЛА',
+        bio: 'Розробляє маршрути, інтегрує дорожні сповіщення, відповідає за логіку маршрутизації та вебплатформу проєкту. Має досвід створення компактних мовних моделей (RUNA 46, RUNA 116, RUNA 201).',
+      },
+      {
+        role: 'Спеціалістка з комп’ютерного зору · бізнес-аналітикиня',
+        bio: 'Розробляє сценарій роботи камери, підтримує каталог орієнтирів і визначає логіку візуального розпізнавання. Брала участь у створенні модуля візуальної ідентифікації для Pacer.',
+      },
+      {
+        role: 'Спеціалістка з навігації та позиціонування · Android-розробниця',
+        bio: 'Працює над Android-навігацією, верифікацією позиції та веденням в умовах втрати GNSS. Має досвід оптимізації алгоритмів на C++, імітаційного моделювання та веб-/аудіозастосунків на JavaScript.',
+      },
+      {
+        role: 'Керівниця геопросторових сценаріїв і даних · UI/UX-дизайнерка',
+        bio: 'Готує навігаційні сценарії, геопросторові й дорожні дані, досліджує ресурси Copernicus EMS та розробляє презентації проєкту. Учасниця HeatTech Hackathon, присвяченого енергетичній безпеці України.',
+      },
     ],
 
     contactTitle: 'Запланувати демонстрацію або пілот',
@@ -363,8 +396,9 @@ export const messages = {
       ['#vision', 'Android SDK'],
       ['#verdict', 'Route Verdict'],
       ['#dispatches', 'Open Feed'],
-      ['#air', 'Aerial'],
+      ['#roadmap', 'Roadmap'],
       ['#investors', 'Investors'],
+      ['#team', 'Team'],
     ],
     headerAction: 'Get in touch',
 
@@ -508,30 +542,62 @@ export const messages = {
     cassiniText: 'Built for the 12th CASSINI Hackathon (27–29 November 2026, Crisis Response and Civil Resilience track).',
     cassiniLink: 'CASSINI Hackathon site',
 
-    investorsTitle: 'Roadmap and pilot financing',
-    investorsLead: 'Unlike free consumer iOS apps, Aventyr targets municipal and critical infrastructure Android fleets (water, power, gas) where delayed emergency arrival carries direct operational cost.',
-    roadmapHeading: 'Execution milestones',
+    roadmapTitle: 'Execution roadmap',
+    roadmapLead: 'Step-by-step progression from the working hackathon prototype and Android ARM64 SDK to paid field pilots with municipal utility fleets.',
     roadmap: [
       ['Now', 'Completed', 'Published Android ARM64 Berlin Package recognizer (DINOv2 + Qwen3.5), local route_verdict.py, Berlin corridor, and Aventyr AIR frames.'],
-      ['Months 1–3', 'Tranche €45,000', 'Integrate AAR into the Android client, benchmark latency on Galaxy M34, verify bundle import, and run 20 calibration drives.'],
+      ['Months 1–3', 'Android MVP · 20 runs', 'Integrate AAR into the Android client, benchmark latency on Galaxy M34, verify bundle import, and run 20 calibration drives.'],
       ['Months 4–6', 'First paid rollout', '20 paired runs with a municipal water utility crew. Target: 40 paid vehicles by Month 6.'],
-      ['Months 7–12', 'Tranches €30k + €15k', 'Fleet device management, map updates, and log processing. Target: 160 vehicles across 4 utilities; monthly breakeven at Month 19.'],
+      ['Months 7–12', 'Fleet scaling', 'Fleet device management, map updates, and log processing. Target: 160 vehicles across 4 utilities; monthly breakeven at Month 19.'],
     ],
+
+    investorsTitle: 'Investment & pilot economics',
+    investorsLead: 'Unlike free consumer iOS apps, Aventyr targets municipal and critical infrastructure Android fleets (water, power, gas) where delayed emergency arrival carries direct operational cost.',
     economicsHeading: 'Round structure and pricing',
     economicsRows: [
-      ['Post-hackathon ask', '€90,000 in three milestone tranches (€45,000 / €30,000 / €15,000) tied to field and fleet targets.'],
+      ['Post-hackathon ask', '€90,000 in three milestone-gated tranches tied to engineering and paid pilot deliverables.'],
       ['B2B SaaS tiers', '€19 (Basic), €29 (Pro), or €49 (Corporate) per vehicle per month; 20-vehicle contract minimum. On-premise Enterprise license available.'],
       ['Pilot acceptance criteria', '20% lower median route prep time, zero increase in wrong turn prompts, and guidance recovery in at least 18 of 20 GNSS-loss scenarios.'],
+    ],
+    tranchesHeading: 'Milestone tranches (€90,000)',
+    tranches: [
+      ['Tranche 1', '€45,000', 'Months 1–3: AAR client integration on Android, Galaxy M34 latency validation, and 20 calibration runs.'],
+      ['Tranche 2', '€30,000', 'Months 4–6: 20 paired utility field runs and first 40 paid fleet vehicles.'],
+      ['Tranche 3', '€15,000', 'Months 7–12: Map bundle updates, device management, and scaling to 160 vehicles across 4 utilities.'],
     ],
     investorCta: 'Discuss investment',
     pilotCta: 'Request a utility pilot',
 
-    teamTitle: 'Team Aventyr',
-    roles: [
-      'Routing architecture and module integration',
-      'Computer vision and landmark catalogue',
-      'Android navigation and GNSS positioning',
-      'Geospatial data and field scenario design',
+    partnersHeading: 'Potential clients & pilot partners',
+    partnersNote: 'Real municipal and critical-infrastructure operators whose field fleets match Aventyr’s offline Android architecture (target pilot profiles, not active contracts or endorsements).',
+    partners: [
+      ['Water utility · Berlin', 'Berliner Wasserbetriebe (BWB)', 'Emergency water and sewer maintenance crews across central Berlin—directly matching our Mitte flooding and roadblock scenario.'],
+      ['Power grid · Berlin', 'Stromnetz Berlin', 'Operates over 35,000 km of Berlin’s electricity distribution grid with mobile emergency crews needing verified urban routing.'],
+      ['Civil protection · Germany', 'THW (Technisches Hilfswerk)', 'Germany’s Federal Agency for Technical Relief responding to urban floods, structural bridge failures, and disaster logistics.'],
+      ['Water utilities · Ukraine', 'Kyivvodokanal / Lvivvodokanal', 'Large municipal Android fleets operating daily under intermittent GNSS jamming and infrastructure repair closures.'],
+      ['Power grids · Ukraine', 'DTEK Grids', 'Emergency distribution repair crews where offline landmark guidance and pre-departure corridor checks cut restoration time.'],
+      ['Municipal fleet · Berlin', 'Berliner Stadtreinigung (BSR)', 'Large urban utility fleet running in-cab tablets that depend on up-to-date bridge passability and central corridor routing.'],
+    ],
+
+    teamTitle: 'About our team',
+    teamLead: 'We are a team of students using our expertise in machine learning, computer vision, navigation systems, geospatial data analysis, and mobile development to create the Aventyr app.',
+    teamMembers: [
+      {
+        role: 'Team Lead · ML Engineer · UAV Specialist',
+        bio: 'Develops routes, integrates road notices, manages routing logic and the project web platform. Experienced in developing small language models (RUNA 46, RUNA 116, RUNA 201).',
+      },
+      {
+        role: 'Computer Vision Specialist · Business Analyst',
+        bio: 'Develops the camera workflow, maintains the landmark catalogue, and defines visual landmark recognition logic. Contributed to developing the visual identification module for Pacer.',
+      },
+      {
+        role: 'Navigation & Positioning Specialist · Android Developer',
+        bio: 'Works on Android navigation, position verification, and guidance in GNSS-denied conditions. Experienced in C++ algorithm optimization, simulation modeling, and JavaScript web/audio applications.',
+      },
+      {
+        role: 'Geospatial Scenario & Data Lead · UI/UX Designer',
+        bio: 'Prepares navigation scenarios, geospatial and road data, researches Copernicus EMS resources, and develops project presentations. HeatTech Hackathon participant focused on Ukraine’s energy security.',
+      },
     ],
 
     contactTitle: 'Schedule a technical review or pilot',
