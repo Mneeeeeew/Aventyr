@@ -1,15 +1,15 @@
 Aventyr Landmark Recognizer • Android ARM64
 ==========================================
 
-Библиотека принимает Bitmap и возвращает ID ориентира. DINOv2-small сравнивает
-кадр с эталонами из каталога, проверяет порог сходства и отрыв от следующего
-кандидата. Qwen3.5-0.8B проверяет лучший эталон по одному изображению с парой
-фотографий. Qwen запускается при первом подходящем кадре и переиспользуется.
+The library accepts a Bitmap and returns a landmark ID. DINOv2-small compares
+the frame with catalogue references and checks the similarity and margin.
+Qwen3.5-0.8B verifies the closest reference using the two photos side by side.
+Qwen starts on the first eligible frame and is reused for subsequent frames.
 
-Интеграция с Kotlin / Android Studio
+Kotlin / Android Studio integration
 -----------------------------------
 
-1. Скопируйте два AAR из архива в app/libs. В app/build.gradle.kts добавьте:
+1. Copy both AARs from the archive to app/libs. Configure app/build.gradle.kts.
 
    dependencies {
        implementation(files("libs/aventyr-landmark.aar"))
@@ -28,58 +28,52 @@ Aventyr Landmark Recognizer • Android ARM64
        }
    }
 
-   useLegacyPackaging нужен, чтобы Android извлёк исполняемый файл из APK
-   в каталог нативных библиотек. Библиотека добавляет разрешение INTERNET
-   для связи с локальным процессом Qwen через 127.0.0.1.
+   Legacy packaging lets Android extract the executable to its native library
+   directory. The library declares the INTERNET permission to communicate with
+   the local Qwen process through 127.0.0.1.
 
-2. В AndroidManifest.xml приложения добавьте к <application> атрибут
-   android:networkSecurityConfig="@xml/aventyr_loopback". Если у приложения
-   уже есть свой networkSecurityConfig, добавьте в него домен 127.0.0.1 с
-   cleartextTrafficPermitted="true". Готовый конфиг в AAR разрешает HTTP
-   только для этого адреса. Кадры обрабатываются локально на телефоне.
+2. Add android:networkSecurityConfig="@xml/aventyr_loopback" to the application
+   in AndroidManifest.xml. If the app already uses a network configuration, add
+   127.0.0.1 with cleartextTrafficPermitted="true" to that configuration. The
+   supplied configuration allows HTTP on that address only. Frames are processed
+   locally on the phone.
 
-3. Поместите содержимое папки pack/ в отдельный каталог приложения с обычными
-   файлами, например File(context.filesDir, "aventyr-pack"). Модели и фото
-   читаются из этого каталога. Передайте его в open. Передавайте Bitmap с уже
-   исправленной ориентацией. Пример вызова есть в IntegrationExample.kt.
+3. Copy the contents of pack/ into an app directory as regular files, for example
+   File(context.filesDir, "aventyr-pack"). Pass that directory to open and pass an
+   orientation-corrected Bitmap to recognize. See IntegrationExample.kt.
 
    val engine = AndroidLandmarkRecognizer.open(context, packDir)
    val result = engine.recognize(bitmap, segmentId)
    val id = result.landmarkId
    engine.close()
 
-   Вызывайте open, recognize и close в фоновом потоке. Открывайте один экземпляр
-   на серию кадров и закрывайте при завершении работы. Передавайте самый свежий
-   кадр, когда обработка предыдущего закончилась. Идентификатор заполнен только
-   при MATCH. candidateId, similarity и margin доступны для диагностики.
-   При проблеме с Qwen вернётся QWEN_UNAVAILABLE. Журнал запуска лежит в
-   context.cacheDir/aventyr-landmark-*/qwen.log.
+   Call open, recognize, and close on a worker thread. Reuse the recognizer for
+   a series of frames and submit the newest frame once the previous one finishes.
+   The landmark ID is present on MATCH. candidateId, similarity, and margin are
+   available for diagnostics. QWEN_UNAVAILABLE indicates a verification runtime
+   failure. The log is at context.cacheDir/aventyr-landmark-*/qwen.log.
 
-Каталог эталонов
-----------------
-
-pack/catalogue.json описывает поля version: 1 и landmarks: [...]. У записи
-ориентира есть id, необязательный name, список segments и список файлов photos
-относительно pack/references/. Можно добавить несколько ракурсов. Ориентиру
-засчитывается его самый близкий эталон. При segmentId = null ищутся все записи,
-а при переданном segmentId используются записи с этим ID в segments.
-
-Список объектов и их ID лежит в pack/catalogue.json. В pack/NOTES.txt, если
-он есть, перечислены исходные фотографии и условия проверки. Передавайте
-segmentId = null, если для объектов ещё не заполнены сегменты маршрута.
-Установленные пороги 0.55 по косинусному сходству и 0.04 по отрыву можно
-изменить через перегрузку open(context, packDir, minSimilarity, minMargin).
-Поле similarity содержит косинусное сходство векторов эталона и кадра.
-
-Компоненты и замеры
+Reference catalogue
 -------------------
 
-DINOv2-small (facebook/dinov2-small), ONNX opset 17, вход RGB 224×224.
-ONNX Runtime Android 1.28.0.
-Qwen3.5-0.8B Q4_0 и визуальный энкодер Q8_0, ggml-org/Qwen3.5-0.8B-GGUF.
-llama.cpp Android arm64 CPU, сборка b12774.
+pack/catalogue.json contains version 1 and a landmarks array. Each landmark
+has an id, optional name a segments array, and photos named
+relative to pack/references/. Multiple viewpoints can be supplied, and the closest
+reference determines the score. Pass segmentId = null to search the whole
+catalogue. A segment ID limits the search to landmarks assigned to that segment.
 
-validation/desktop-results.tsv содержит результаты запуска того же Java-ядра
-на тестовых кадрах на Windows. На Galaxy M34 нужно отдельно проверить запуск,
-задержку и качество на записи с телефона. Навигационный код принимает решение
-об использовании результата с учётом сегмента и повторных наблюдений.
+pack/NOTES.txt describes the reference and validation photos. The current defaults
+are a cosine similarity of 0.55 and a margin of 0.04. The open(context, packDir,
+minSimilarity, minMargin) overload sets application thresholds.
+
+Components and validation
+-------------------------
+
+DINOv2-small (facebook/dinov2-small), ONNX opset 17, RGB input at 224×224.
+ONNX Runtime Android 1.28.0.
+Qwen3.5-0.8B Q4_0 and its Q8_0 vision encoder, ggml-org/Qwen3.5-0.8B-GGUF.
+llama.cpp Android ARM64 CPU, build b12774.
+
+validation/desktop-results.tsv records the Windows CPU run of the same Java
+recognition core. Startup, latency, and recognition on phone footage require
+separate device testing. Use recognised landmarks as references for orientation.

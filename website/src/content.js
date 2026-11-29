@@ -329,7 +329,7 @@ export const messages = {
       ['Тепломережі', 'Підприємства тепломереж (ТКЕ)', 'Київтеплоенерго та міські тепломережі — виїзні екіпажі ремонту теплотрас і котелень, де офлайн-доїзд скорочує час відновлення тепла.'],
       ['ГО · Громадські організації', 'Громадські організації реагування', 'ГО «Проліска», ГО «База UA» та волонтерські штаби — мобільні гуманітарні й евакуаційні екіпажі, яким потрібна навігація без зв’язку.'],
       ['БО · Благодійні організації', 'Благодійні організації доставки', 'Регіональні та національні БО — автопарки доставки води, медикаментів і генераторів у громади з пошкодженими чи перекритими дорогами.'],
-      ['БФ · Благодійні фонди', 'Гуманітарні благодійні фонди', 'БФ «Карітас Україна», БФ «Восток SOS», БФ «СпівДія» — координація виїзних місій з урахуванням підтоплень, перекриттів і втрати GPS.'],
+      ['БФ · Благодійні фонди', 'Гуманітарні благодійні фонди', 'БФ «Карітас Україна», БФ «Схід SOS», БФ «СпівДія» — координація виїзних місій з урахуванням підтоплень, перекриттів і втрати GPS.'],
       ['Волонтери · Евакуація', 'Евакуаційні волонтерські екіпажі', 'Волонтери, які займаються евакуацією людей із прифронтових територій — виїзди за постійного глушіння GPS, відсутності зв’язку та пошкоджених доріг.'],
     ],
 
@@ -575,7 +575,7 @@ export const messages = {
       ['District heating', 'Municipal heating networks', 'Kyivteploenergo and regional district heating operators — mobile heating repair crews needing offline routing during outages and severe weather.'],
       ['NGOs (CSOs)', 'Civil response NGOs', 'Proliska, Baza UA, and local volunteer response groups — mobile humanitarian and evacuation crews navigating without cellular connectivity.'],
       ['Charitable organizations', 'Aid delivery charities', 'Regional and national charitable organizations delivering water, medicine, and generators into communities with disrupted road access.'],
-      ['Charitable foundations', 'Humanitarian foundations', 'Caritas Ukraine, Vostok SOS, SpivDiia — field mission coordination accounting for flooded roads, bridge closures, and GPS loss.'],
+      ['Charitable foundations', 'Humanitarian foundations', 'Caritas Ukraine, East SOS, SpivDiia — field mission coordination accounting for flooded roads, bridge closures, and GPS loss.'],
       ['Volunteers · Evacuation', 'Frontline evacuation volunteer crews', 'Volunteer teams evacuating civilians from frontline territories—operating under persistent GPS jamming, zero cellular coverage, and damaged roads.'],
     ],
 
