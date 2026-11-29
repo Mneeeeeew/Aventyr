@@ -168,7 +168,7 @@ export const messages = {
     heroCaption: 'Кадр симуляції Aventyr AIR 05/10: оцінка перекриття мосту біля Берлінського собору перед перенаправленням аварійної техніки.',
     heroFacts: [
       ['Офлайн-APK для Android', 'Підписаний APK із графом 30 414 вузлів і 45 509 ребер, 12 еталонами та моделями ONNX і Qwen без хмари.'],
-      ['Фінальні тести (29.11.2026)', '33/33 тестів Android і GNSS, 6/6 орієнтирів і 41/41 чужих кадрів відхилено (0 хибних збігів).'],
+      ['Фінальні тести (29.11.2026)', '33/33 тестів Android і GNSS, 6/6 орієнтирів розпізнано, 41/41 сторонній кадр відхилено без хибних збігів.'],
       ['Технології ЄС та оцінка маршрутів', 'Galileo, Copernicus Sentinel, EGNOS і EOS у поєднанні з локальним аналізом у route_verdict.py.'],
     ],
 
@@ -408,7 +408,7 @@ export const messages = {
         summary: 'Базова система вже зібрана і пройшла автоматизовану перевірку 29.11.2026: підписаний APK, офлайн-граф доріг, локальне розпізнавання орієнтирів і попередня оцінка маршрутів.',
         upgrades: [
           'Підписаний офлайн-APK для Android із векторною картою та SQLite-графом (30 414 вузлів, 45 509 ребер).',
-          'Офлайн-модуль DINOv2 + Qwen3.5: 6/6 орієнтирів і 41/41 чужих кадрів відхилено без жодного хибного спрацювання.',
+          'Офлайн-модуль DINOv2 + Qwen3.5. Розпізнано 6/6 орієнтирів і відхилено 41/41 сторонній кадр без хибних збігів.',
           '33/33 JUnit-тести Android/GNSS: захист від mock location, стрибків координат, втрати й відновлення фікса.',
           'Локальний route_verdict.py із зонами Sentinel, тестовою стрічкою новин та симуляцією Aventyr AIR.',
         ],
@@ -591,7 +591,7 @@ export const messages = {
       ['Тепломережі', 'Підприємства тепломереж (ТКЕ)', 'Київтеплоенерго та міські тепломережі — виїзні екіпажі ремонту теплотрас і котелень, де офлайн-доїзд скорочує час відновлення тепла.'],
       ['ГО · Громадські організації', 'Громадські організації реагування', 'ГО «Проліска», ГО «База UA» та волонтерські штаби — мобільні гуманітарні й евакуаційні екіпажі, яким потрібна навігація без зв’язку.'],
       ['БО · Благодійні організації', 'Благодійні організації доставки', 'Регіональні та національні БО — автопарки доставки води, медикаментів і генераторів у громади з пошкодженими чи перекритими дорогами.'],
-      ['БФ · Благодійні фонди', 'Гуманітарні благодійні фонди', 'БФ «Карітас Україна», БФ «Восток SOS», БФ «СпівДія» — координація виїзних місій з урахуванням підтоплень, перекриттів і втрати GPS.'],
+      ['БФ · Благодійні фонди', 'Гуманітарні благодійні фонди', 'БФ «Карітас Україна», БФ «Схід SOS», БФ «СпівДія» — координація виїзних місій з урахуванням підтоплень, перекриттів і втрати GPS.'],
       ['Волонтери · Евакуація', 'Евакуаційні волонтерські екіпажі', 'Волонтери, які займаються евакуацією людей із прифронтових територій — виїзди за постійного глушіння GPS, відсутності зв’язку та пошкоджених доріг.'],
     ],
 
@@ -1096,7 +1096,7 @@ export const messages = {
       ['District heating', 'Municipal heating networks', 'Kyivteploenergo and regional district heating operators — mobile heating repair crews needing offline routing during outages and severe weather.'],
       ['NGOs (CSOs)', 'Civil response NGOs', 'Proliska, Baza UA, and local volunteer response groups — mobile humanitarian and evacuation crews navigating without cellular connectivity.'],
       ['Charitable organizations', 'Aid delivery charities', 'Regional and national charitable organizations delivering water, medicine, and generators into communities with disrupted road access.'],
-      ['Charitable foundations', 'Humanitarian foundations', 'Caritas Ukraine, Vostok SOS, SpivDiia — field mission coordination accounting for flooded roads, bridge closures, and GPS loss.'],
+      ['Charitable foundations', 'Humanitarian foundations', 'Caritas Ukraine, East SOS, SpivDiia — field mission coordination accounting for flooded roads, bridge closures, and GPS loss.'],
       ['Volunteers · Evacuation', 'Frontline evacuation volunteer crews', 'Volunteer teams evacuating civilians from frontline territories—operating under persistent GPS jamming, zero cellular coverage, and damaged roads.'],
     ],
 
